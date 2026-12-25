@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Two-way withholding tax (10.21% / 20.42%) and Qualified Invoice (10% / 8%) calculator for Japanese freelancers with printable simple invoice.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="JP Withholding &amp; Invoice Calc (源泉10.21%＆インボイス速算)">
+  <meta property="og:description" content="Two-way net-to-gross calculator for Japanese freelancers handling 10.21%/20.42% withholding tax and 10%/8% Qualified Invoice rounding rules, plus printable simple invoice.">
+  <title>JP Withholding &amp; Invoice Calc</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="title-block">
+        <strong id="appTitle" data-text="appTitle">JP Withholding &amp; Invoice Calc</strong>
+        <div class="meta-line">
+          <small id="version" dir="ltr"></small>
+          <span class="region-tag" data-text="regionBadge">Japan Tax Rules</span>
+        </div>
+      </div>
+      <div class="top-controls">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div id="fatalError" class="fatal-banner" role="alert" hidden>
+      <span id="fatalMsg">Unexpected error.</span>
+      <button id="fatalReload" type="button">Reset &amp; Reload</button>
+    </div>
+
+    <section class="card input-card" aria-label="Calculator input">
+      <div class="segmented" role="group" aria-labelledby="modeLabel">
+        <span id="modeLabel" class="sr-only" data-text="modeGroupLabel">Calculation direction</span>
+        <button id="modeBase" type="button" class="seg-btn" data-mode="base" data-text="modeBase" aria-pressed="true">From Base Fee</button>
+        <button id="modeGross" type="button" class="seg-btn" data-mode="gross" data-text="modeGross" aria-pressed="false">From Gross</button>
+        <button id="modeNet" type="button" class="seg-btn" data-mode="net" data-text="modeNet" aria-pressed="false">From Net (Reverse)</button>
+      </div>
+
+      <div class="amount-wrap">
+        <label class="amount-label" for="amount">
+          <span data-text="amountLabel">Amount (JPY)</span>
+          <span id="amountHint" class="amount-hint" data-text="amountHintBase">Enter base fee excluding tax</span>
+        </label>
+        <div class="amount-box">
+          <span class="yen-sign" aria-hidden="true">¥</span>
+          <input id="amount" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="100,000" dir="ltr">
+          <button id="clearAmount" type="button" class="icon-btn" aria-label="Clear amount" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="presets" role="group" aria-labelledby="presetGroupLabel">
+        <span id="presetGroupLabel" class="sr-only" data-text="presetLabel">Quick amounts</span>
+        <button type="button" class="preset-btn" data-amount="10000" dir="ltr">¥10,000</button>
+        <button type="button" class="preset-btn" data-amount="50000" dir="ltr">¥50,000</button>
+        <button type="button" class="preset-btn" data-amount="100000" dir="ltr">¥100,000</button>
+        <button type="button" class="preset-btn" data-amount="300000" dir="ltr">¥300,000</button>
+        <button type="button" class="preset-btn" data-amount="1200000" dir="ltr">¥1,200,000</button>
+      </div>
+
+      <div class="rules-grid">
+        <div class="rule-group">
+          <span class="rule-title" data-text="taxRateLabel">Consumption Tax (Invoice)</span>
+          <div class="pill-row">
+            <button id="tax10" type="button" class="pill-btn" data-tax="10" data-text="tax10" aria-pressed="true">10% Standard</button>
+            <button id="tax8" type="button" class="pill-btn" data-tax="8" data-text="tax8" aria-pressed="false">8% Reduced</button>
+            <button id="tax0" type="button" class="pill-btn" data-tax="0" data-text="tax0" aria-pressed="false">0% Exempt</button>
+          </div>
+        </div>
+
+        <div class="rule-group" id="roundingGroup">
+          <span class="rule-title" data-text="roundingLabel">Tax Rounding</span>
+          <div class="pill-row">
+            <button id="roundFloor" type="button" class="pill-btn" data-round="floor" data-text="roundFloor" aria-pressed="true">Floor</button>
+            <button id="roundRound" type="button" class="pill-btn" data-round="round" data-text="roundRound" aria-pressed="false">Round Half-Up</button>
+            <button id="roundCeil" type="button" class="pill-btn" data-round="ceil" data-text="roundCeil" aria-pressed="false">Ceil</button>
+          </div>
+        </div>
+
+        <div class="rule-group">
+          <span class="rule-title" data-text="whLabel">Withholding Tax (源泉徴収)</span>
+          <div class="pill-row">
+            <button id="whOn" type="button" class="pill-btn" data-wh="1" data-text="whOn" aria-pressed="true">Apply (10.21% / 20.42%)</button>
+            <button id="whOff" type="button" class="pill-btn" data-wh="0" data-text="whOff" aria-pressed="false">None (0%)</button>
+          </div>
+        </div>
+
+        <div class="rule-group" id="whBasisGroup">
+          <span class="rule-title" data-text="whBasisLabel">Withholding Base</span>
+          <div class="pill-row">
+            <button id="whBasisBase" type="button" class="pill-btn" data-basis="base" data-text="whBasisBase" aria-pressed="true">Excl. Tax (Standard)</button>
+            <button id="whBasisGross" type="button" class="pill-btn" data-basis="gross" data-text="whBasisGross" aria-pressed="false">Incl. Tax (Lump sum)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card result-card" aria-labelledby="resultHeading">
+      <h2 id="resultHeading" class="sr-only" data-text="resultTitle">Calculation Breakdown</h2>
+      <dl class="breakdown">
+        <div class="bd-row" id="rowBase">
+          <dt data-text="resBase">Base Fee (Excl. Tax)</dt>
+          <dd><output id="outBase" dir="ltr">¥0</output></dd>
+        </div>
+        <div class="bd-row" id="rowTax">
+          <dt><span data-text="resTax">Consumption Tax</span> <small id="outTaxMeta" class="row-meta"></small></dt>
+          <dd><output id="outTax" dir="ltr">¥0</output></dd>
+        </div>
+        <div class="bd-row bd-subtotal" id="rowGross">
+          <dt data-text="resGross">Invoice Total (Gross)</dt>
+          <dd><output id="outGross" dir="ltr">¥0</output></dd>
+        </div>
+        <div class="bd-row" id="rowWh">
+          <dt><span data-text="resWh">Withholding Tax</span> <small id="outWhMeta" class="row-meta"></small></dt>
+          <dd><output id="outWh" dir="ltr">−¥0</output></dd>
+        </div>
+        <div class="bd-row bd-net" id="rowNet">
+          <dt data-text="resNet">Net Take-Home (Transfer)</dt>
+          <dd><output id="outNet" dir="ltr">¥0</output></dd>
+        </div>
+      </dl>
+
+      <p id="diffNote" class="diff-note" role="status" hidden></p>
+
+      <div class="actions">
+        <button id="copyBtn" type="button" class="action-btn primary">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copyResult">Copy Summary</span>
+        </button>
+        <button id="invoiceBtn" type="button" class="action-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span data-text="openInvoice">Simple Invoice / Print</span>
+        </button>
+        <button id="shareBtn" type="button" class="action-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+          <span data-text="shareCalc">Share Link</span>
+        </button>
+        <button id="resetBtn" type="button" class="action-btn quiet">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          <span data-text="clear">Reset</span>
+        </button>
+      </div>
+
+      <p class="disclaimer" data-text="disclaimer"></p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" type="submit" aria-label="Close">×</button>
+    </form>
+    <div class="help-body">
+      <p class="rich-help" data-rich="helpIntro"></p>
+      <p class="rich-help" data-rich="helpModes"></p>
+      <p class="rich-help" data-rich="helpRules"></p>
+      <p class="rich-help" data-rich="helpInvoice"></p>
+      <p class="rich-help" data-rich="helpDisclaimer"></p>
+    </div>
+    <h3 data-text="installTitle">Install &amp; Offline Use</h3>
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="jp-invoice-calc.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">See TaiOne’s other apps ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=jp-invoice-calc&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <dialog id="invoiceDialog" aria-labelledby="invGuide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="invGuide" data-text="invDialogTitle">Simple Invoice (A4 Print / PDF)</h2>
+      <button id="invClose" type="submit" aria-label="Close">×</button>
+    </form>
+    <div class="inv-form">
+      <div class="inv-row-2">
+        <label>
+          <span data-text="invDate">Issue Date</span>
+          <input id="invDate" type="date">
+        </label>
+        <label>
+          <span data-text="invDueDate">Due Date (Optional)</span>
+          <input id="invDueDate" type="date">
+        </label>
+      </div>
+      <label>
+        <span data-text="invNo">Invoice No. (Optional)</span>
+        <input id="invNo" type="text" autocomplete="off" placeholder="INV-2026-001">
+      </label>
+      <label>
+        <span data-text="invClient">Bill To (Client)</span>
+        <input id="invClient" type="text" autocomplete="off" data-ph="invClientPh">
+      </label>
+      <label>
+        <span data-text="invSubject">Item / Description</span>
+        <input id="invSubject" type="text" autocomplete="off" data-ph="invSubjectPh">
+      </label>
+      <label>
+        <span data-text="invFrom">From (Name / Studio / Address)</span>
+        <textarea id="invFrom" rows="2" data-ph="invFromPh"></textarea>
+      </label>
+      <label>
+        <span data-text="invTNumber">Qualified Invoice T-Number (Optional)</span>
+        <input id="invTNumber" type="text" autocomplete="off" maxlength="14" dir="ltr" data-ph="invTNumberPh">
+        <small id="invTStatus" class="field-hint"></small>
+      </label>
+      <label>
+        <span data-text="invBank">Bank Transfer Details (Optional)</span>
+        <textarea id="invBank" rows="2" data-ph="invBankPh"></textarea>
+      </label>
+      <div class="inv-preview-box">
+        <div><span data-text="resBase">Base Fee</span>: <strong id="invPrevBase" dir="ltr">¥0</strong></div>
+        <div><span data-text="resTax">Tax</span>: <strong id="invPrevTax" dir="ltr">¥0</strong></div>
+        <div><span data-text="resGross">Gross</span>: <strong id="invPrevGross" dir="ltr">¥0</strong></div>
+        <div><span data-text="resWh">Withholding</span>: <strong id="invPrevWh" dir="ltr">−¥0</strong></div>
+        <div class="inv-prev-net"><span data-text="resNet">Net</span>: <strong id="invPrevNet" dir="ltr">¥0</strong></div>
+      </div>
+      <p class="inv-note" data-text="invPreviewNote"></p>
+      <div class="inv-actions">
+        <button id="invPrint" type="button" class="action-btn primary" data-text="invPrint">Print / Save PDF</button>
+        <button id="invClear" type="button" class="action-btn quiet" data-text="invClear">Clear Invoice Fields</button>
+      </div>
+    </div>
+  </dialog>
+
+  <section id="printArea" class="print-sheet" aria-hidden="true"></section>
+</body>
+</html>

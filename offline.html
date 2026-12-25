@@ -1,0 +1,2107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Two-way withholding tax (10.21% / 20.42%) and Qualified Invoice (10% / 8%) calculator for Japanese freelancers with printable simple invoice.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="JP Withholding &amp; Invoice Calc (源泉10.21%＆インボイス速算)">
+  <meta property="og:description" content="Two-way net-to-gross calculator for Japanese freelancers handling 10.21%/20.42% withholding tax and 10%/8% Qualified Invoice rounding rules, plus printable simple invoice.">
+  <title>JP Withholding &amp; Invoice Calc</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #efece2;
+  --ink: #2c382f;
+  --ink-soft: #5b675d;
+  --accent: #2c4a3e;
+  --accent-ink: #ffffff;
+  --line: #dad7cc;
+  --line-strong: #bdb9ab;
+  --warn: #8c3d2b;
+  --warn-bg: #f8ebe7;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(32px, 5svh, 64px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 20px; }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(20px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+
+main {
+  width: min(100%, 46rem);
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.title-block {
+  min-width: 0;
+  flex: 1 1 14rem;
+}
+
+.title-block strong {
+  display: block;
+  font-size: 1.08rem;
+  font-weight: 650;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.meta-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+#version {
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  user-select: text;
+}
+
+.region-tag {
+  font-size: 0.74rem;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+}
+
+.top-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+button, select, input, textarea, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.12s ease, border-color 0.12s ease, filter 0.12s ease;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  background: var(--surface);
+}
+
+#help {
+  font-weight: 650;
+  padding: 8px 14px;
+}
+
+button:active { filter: brightness(0.92); }
+:focus-visible { outline: 3px solid #246454; outline-offset: 2px; }
+
+.fatal-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+  color: var(--warn);
+  border: 1px solid #d9b5ac;
+}
+.fatal-banner[hidden] { display: none; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(14px, 3vw, 20px);
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+}
+
+.seg-btn {
+  min-height: 44px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  padding: 6px 8px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.amount-wrap {
+  display: grid;
+  gap: 6px;
+}
+
+.amount-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.amount-hint {
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.amount-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 4px 8px 4px 14px;
+  min-height: 58px;
+}
+
+.amount-box:focus-within {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.yen-sign {
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  user-select: none;
+}
+
+#amount {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: clamp(1.45rem, 4.5vw, 1.95rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 6px 0;
+  outline: none;
+}
+
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-soft);
+}
+.icon-btn[hidden] { display: none; }
+.icon-btn svg, .action-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.preset-btn {
+  min-height: 38px;
+  padding: 5px 10px;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.rules-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 600px) {
+  .rules-grid { grid-template-columns: 1fr; }
+}
+
+.rule-group {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.rule-group[hidden] { display: none; }
+
+.rule-title {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill-btn {
+  min-height: 44px;
+  padding: 6px 11px;
+  font-size: 0.85rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  flex: 1 1 auto;
+  text-align: center;
+}
+
+.pill-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.breakdown {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.bd-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.bd-row dt {
+  font-size: 0.94rem;
+  color: var(--ink);
+  min-width: 0;
+}
+
+.row-meta {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.bd-row dd {
+  margin: 0;
+  text-align: end;
+  flex-shrink: 0;
+}
+
+.bd-row output {
+  font-size: 1.12rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.bd-subtotal {
+  background: var(--bg);
+  padding-inline: 10px;
+  border-radius: 8px;
+}
+
+.bd-net {
+  border-bottom: 0;
+  margin-top: 4px;
+  padding: 12px 12px;
+  background: #edf2ee;
+  border: 1px solid #c9d6cd;
+  border-radius: 12px;
+  align-items: center;
+}
+
+.bd-net dt {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.bd-net output {
+  font-size: clamp(1.35rem, 4.5vw, 1.8rem);
+  font-weight: 750;
+  color: var(--accent);
+}
+
+.diff-note {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 0.85rem;
+}
+.diff-note[hidden] { display: none; }
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 9px 10px;
+  background: var(--surface-alt);
+}
+
+.action-btn.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.action-btn.quiet {
+  background: var(--bg);
+  color: var(--ink-soft);
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--surface);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+  z-index: 50;
+  pointer-events: none;
+  max-width: min(92vw, 28rem);
+  text-align: center;
+}
+.toast[hidden] { display: none; }
+
+dialog {
+  color: inherit;
+  width: min(94vw, 32rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+dialog::backdrop { background: rgba(38, 45, 41, 0.35); }
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.dialog-head h2 { margin: 0; font-size: 1.12rem; }
+h3 { margin: 1.1rem 0 0.3rem; font-size: 0.98rem; }
+p { margin: 0.35rem 0 0.7rem; }
+
+.help-body p {
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+#offline {
+  display: block;
+  margin-top: 0.9rem;
+  text-align: center;
+  text-decoration: none;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.4rem;
+  padding-top: 0.9rem;
+  font-size: 0.9rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+
+summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.92rem; }
+#offline { overflow-wrap: anywhere; }
+
+/* Release history inside Help */
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.92rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--ink-soft); }
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--surface-alt);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 12px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+  touch-action: manipulation;
+  border: 1px solid var(--line);
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+
+/* Invoice Dialog */
+.inv-form {
+  display: grid;
+  gap: 10px;
+}
+
+.inv-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 480px) {
+  .inv-row-2 { grid-template-columns: 1fr; }
+}
+
+.inv-form label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.inv-form input, .inv-form textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--bg);
+  font-weight: 400;
+}
+
+.field-hint {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+  min-height: 1.1em;
+}
+.field-hint.ok { color: var(--accent); }
+.field-hint.bad { color: var(--warn); }
+
+.inv-preview-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 4px;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+.inv-preview-box > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.inv-prev-net {
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.inv-note {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+.inv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.inv-actions button { flex: 1 1 10rem; }
+
+/* Printable A4 Invoice (hidden on screen, shown cleanly on print) */
+.print-sheet { display: none; }
+
+@media print {
+  @page { size: A4; margin: 16mm; }
+  body {
+    padding: 0;
+    background: #ffffff;
+    color: #111111;
+    display: block;
+    min-height: 0;
+  }
+  body > *:not(#printArea) { display: none !important; }
+  #printArea {
+    display: block !important;
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.5;
+    color: #111111;
+  }
+  .p-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #111111;
+    padding-bottom: 8pt;
+    margin-bottom: 16pt;
+  }
+  .p-title { font-size: 20pt; font-weight: 700; letter-spacing: 0.12em; margin: 0; }
+  .p-meta { text-align: right; font-size: 9.5pt; font-variant-numeric: tabular-nums; }
+  .p-parties {
+    display: flex;
+    justify-content: space-between;
+    gap: 20pt;
+    margin-bottom: 18pt;
+  }
+  .p-client { flex: 1 1 52%; font-size: 12pt; font-weight: 600; border-bottom: 1px solid #444; padding-bottom: 6pt; align-self: flex-start; }
+  .p-from { flex: 1 1 42%; font-size: 9.5pt; white-space: pre-line; }
+  .p-summary-box {
+    border: 1.5px solid #111111;
+    padding: 10pt 14pt;
+    margin-bottom: 16pt;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-variant-numeric: tabular-nums;
+  }
+  .p-summary-box strong { font-size: 15pt; }
+  .p-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 14pt;
+    font-variant-numeric: tabular-nums;
+  }
+  .p-table th, .p-table td {
+    border: 1px solid #888888;
+    padding: 6pt 8pt;
+  }
+  .p-table th { background: #f2f2f2; text-align: left; font-size: 9.5pt; }
+  .p-table td.num, .p-table th.num { text-align: right; }
+  .p-subtable {
+    width: 60%;
+    margin-left: auto;
+    border-collapse: collapse;
+    margin-bottom: 16pt;
+    font-size: 9.5pt;
+    font-variant-numeric: tabular-nums;
+  }
+  .p-subtable th, .p-subtable td { border: 1px solid #aaaaaa; padding: 4pt 8pt; }
+  .p-subtable td.num { text-align: right; }
+  .p-bank {
+    border-top: 1px solid #888888;
+    padding-top: 8pt;
+    font-size: 9.5pt;
+    white-space: pre-line;
+    margin-bottom: 12pt;
+  }
+  .p-foot { font-size: 8.5pt; color: #444444; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="title-block">
+        <strong id="appTitle" data-text="appTitle">JP Withholding &amp; Invoice Calc</strong>
+        <div class="meta-line">
+          <small id="version" dir="ltr"></small>
+          <span class="region-tag" data-text="regionBadge">Japan Tax Rules</span>
+        </div>
+      </div>
+      <div class="top-controls">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div id="fatalError" class="fatal-banner" role="alert" hidden>
+      <span id="fatalMsg">Unexpected error.</span>
+      <button id="fatalReload" type="button">Reset &amp; Reload</button>
+    </div>
+
+    <section class="card input-card" aria-label="Calculator input">
+      <div class="segmented" role="group" aria-labelledby="modeLabel">
+        <span id="modeLabel" class="sr-only" data-text="modeGroupLabel">Calculation direction</span>
+        <button id="modeBase" type="button" class="seg-btn" data-mode="base" data-text="modeBase" aria-pressed="true">From Base Fee</button>
+        <button id="modeGross" type="button" class="seg-btn" data-mode="gross" data-text="modeGross" aria-pressed="false">From Gross</button>
+        <button id="modeNet" type="button" class="seg-btn" data-mode="net" data-text="modeNet" aria-pressed="false">From Net (Reverse)</button>
+      </div>
+
+      <div class="amount-wrap">
+        <label class="amount-label" for="amount">
+          <span data-text="amountLabel">Amount (JPY)</span>
+          <span id="amountHint" class="amount-hint" data-text="amountHintBase">Enter base fee excluding tax</span>
+        </label>
+        <div class="amount-box">
+          <span class="yen-sign" aria-hidden="true">¥</span>
+          <input id="amount" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="100,000" dir="ltr">
+          <button id="clearAmount" type="button" class="icon-btn" aria-label="Clear amount" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="presets" role="group" aria-labelledby="presetGroupLabel">
+        <span id="presetGroupLabel" class="sr-only" data-text="presetLabel">Quick amounts</span>
+        <button type="button" class="preset-btn" data-amount="10000" dir="ltr">¥10,000</button>
+        <button type="button" class="preset-btn" data-amount="50000" dir="ltr">¥50,000</button>
+        <button type="button" class="preset-btn" data-amount="100000" dir="ltr">¥100,000</button>
+        <button type="button" class="preset-btn" data-amount="300000" dir="ltr">¥300,000</button>
+        <button type="button" class="preset-btn" data-amount="1200000" dir="ltr">¥1,200,000</button>
+      </div>
+
+      <div class="rules-grid">
+        <div class="rule-group">
+          <span class="rule-title" data-text="taxRateLabel">Consumption Tax (Invoice)</span>
+          <div class="pill-row">
+            <button id="tax10" type="button" class="pill-btn" data-tax="10" data-text="tax10" aria-pressed="true">10% Standard</button>
+            <button id="tax8" type="button" class="pill-btn" data-tax="8" data-text="tax8" aria-pressed="false">8% Reduced</button>
+            <button id="tax0" type="button" class="pill-btn" data-tax="0" data-text="tax0" aria-pressed="false">0% Exempt</button>
+          </div>
+        </div>
+
+        <div class="rule-group" id="roundingGroup">
+          <span class="rule-title" data-text="roundingLabel">Tax Rounding</span>
+          <div class="pill-row">
+            <button id="roundFloor" type="button" class="pill-btn" data-round="floor" data-text="roundFloor" aria-pressed="true">Floor</button>
+            <button id="roundRound" type="button" class="pill-btn" data-round="round" data-text="roundRound" aria-pressed="false">Round Half-Up</button>
+            <button id="roundCeil" type="button" class="pill-btn" data-round="ceil" data-text="roundCeil" aria-pressed="false">Ceil</button>
+          </div>
+        </div>
+
+        <div class="rule-group">
+          <span class="rule-title" data-text="whLabel">Withholding Tax (源泉徴収)</span>
+          <div class="pill-row">
+            <button id="whOn" type="button" class="pill-btn" data-wh="1" data-text="whOn" aria-pressed="true">Apply (10.21% / 20.42%)</button>
+            <button id="whOff" type="button" class="pill-btn" data-wh="0" data-text="whOff" aria-pressed="false">None (0%)</button>
+          </div>
+        </div>
+
+        <div class="rule-group" id="whBasisGroup">
+          <span class="rule-title" data-text="whBasisLabel">Withholding Base</span>
+          <div class="pill-row">
+            <button id="whBasisBase" type="button" class="pill-btn" data-basis="base" data-text="whBasisBase" aria-pressed="true">Excl. Tax (Standard)</button>
+            <button id="whBasisGross" type="button" class="pill-btn" data-basis="gross" data-text="whBasisGross" aria-pressed="false">Incl. Tax (Lump sum)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card result-card" aria-labelledby="resultHeading">
+      <h2 id="resultHeading" class="sr-only" data-text="resultTitle">Calculation Breakdown</h2>
+      <dl class="breakdown">
+        <div class="bd-row" id="rowBase">
+          <dt data-text="resBase">Base Fee (Excl. Tax)</dt>
+          <dd><output id="outBase" dir="ltr">¥0</output></dd>
+        </div>
+        <div class="bd-row" id="rowTax">
+          <dt><span data-text="resTax">Consumption Tax</span> <small id="outTaxMeta" class="row-meta"></small></dt>
+          <dd><output id="outTax" dir="ltr">¥0</output></dd>
+        </div>
+        <div class="bd-row bd-subtotal" id="rowGross">
+          <dt data-text="resGross">Invoice Total (Gross)</dt>
+          <dd><output id="outGross" dir="ltr">¥0</output></dd>
+        </div>
+        <div class="bd-row" id="rowWh">
+          <dt><span data-text="resWh">Withholding Tax</span> <small id="outWhMeta" class="row-meta"></small></dt>
+          <dd><output id="outWh" dir="ltr">−¥0</output></dd>
+        </div>
+        <div class="bd-row bd-net" id="rowNet">
+          <dt data-text="resNet">Net Take-Home (Transfer)</dt>
+          <dd><output id="outNet" dir="ltr">¥0</output></dd>
+        </div>
+      </dl>
+
+      <p id="diffNote" class="diff-note" role="status" hidden></p>
+
+      <div class="actions">
+        <button id="copyBtn" type="button" class="action-btn primary">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copyResult">Copy Summary</span>
+        </button>
+        <button id="invoiceBtn" type="button" class="action-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span data-text="openInvoice">Simple Invoice / Print</span>
+        </button>
+        <button id="shareBtn" type="button" class="action-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+          <span data-text="shareCalc">Share Link</span>
+        </button>
+        <button id="resetBtn" type="button" class="action-btn quiet">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          <span data-text="clear">Reset</span>
+        </button>
+      </div>
+
+      <p class="disclaimer" data-text="disclaimer"></p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" type="submit" aria-label="Close">×</button>
+    </form>
+    <div class="help-body">
+      <p class="rich-help" data-rich="helpIntro"></p>
+      <p class="rich-help" data-rich="helpModes"></p>
+      <p class="rich-help" data-rich="helpRules"></p>
+      <p class="rich-help" data-rich="helpInvoice"></p>
+      <p class="rich-help" data-rich="helpDisclaimer"></p>
+    </div>
+    <h3 data-text="installTitle">Install &amp; Offline Use</h3>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">See TaiOne’s other apps ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=jp-invoice-calc&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <dialog id="invoiceDialog" aria-labelledby="invGuide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="invGuide" data-text="invDialogTitle">Simple Invoice (A4 Print / PDF)</h2>
+      <button id="invClose" type="submit" aria-label="Close">×</button>
+    </form>
+    <div class="inv-form">
+      <div class="inv-row-2">
+        <label>
+          <span data-text="invDate">Issue Date</span>
+          <input id="invDate" type="date">
+        </label>
+        <label>
+          <span data-text="invDueDate">Due Date (Optional)</span>
+          <input id="invDueDate" type="date">
+        </label>
+      </div>
+      <label>
+        <span data-text="invNo">Invoice No. (Optional)</span>
+        <input id="invNo" type="text" autocomplete="off" placeholder="INV-2026-001">
+      </label>
+      <label>
+        <span data-text="invClient">Bill To (Client)</span>
+        <input id="invClient" type="text" autocomplete="off" data-ph="invClientPh">
+      </label>
+      <label>
+        <span data-text="invSubject">Item / Description</span>
+        <input id="invSubject" type="text" autocomplete="off" data-ph="invSubjectPh">
+      </label>
+      <label>
+        <span data-text="invFrom">From (Name / Studio / Address)</span>
+        <textarea id="invFrom" rows="2" data-ph="invFromPh"></textarea>
+      </label>
+      <label>
+        <span data-text="invTNumber">Qualified Invoice T-Number (Optional)</span>
+        <input id="invTNumber" type="text" autocomplete="off" maxlength="14" dir="ltr" data-ph="invTNumberPh">
+        <small id="invTStatus" class="field-hint"></small>
+      </label>
+      <label>
+        <span data-text="invBank">Bank Transfer Details (Optional)</span>
+        <textarea id="invBank" rows="2" data-ph="invBankPh"></textarea>
+      </label>
+      <div class="inv-preview-box">
+        <div><span data-text="resBase">Base Fee</span>: <strong id="invPrevBase" dir="ltr">¥0</strong></div>
+        <div><span data-text="resTax">Tax</span>: <strong id="invPrevTax" dir="ltr">¥0</strong></div>
+        <div><span data-text="resGross">Gross</span>: <strong id="invPrevGross" dir="ltr">¥0</strong></div>
+        <div><span data-text="resWh">Withholding</span>: <strong id="invPrevWh" dir="ltr">−¥0</strong></div>
+        <div class="inv-prev-net"><span data-text="resNet">Net</span>: <strong id="invPrevNet" dir="ltr">¥0</strong></div>
+      </div>
+      <p class="inv-note" data-text="invPreviewNote"></p>
+      <div class="inv-actions">
+        <button id="invPrint" type="button" class="action-btn primary" data-text="invPrint">Print / Save PDF</button>
+        <button id="invClear" type="button" class="action-btn quiet" data-text="invClear">Clear Invoice Fields</button>
+      </div>
+    </div>
+  </dialog>
+
+  <section id="printArea" class="print-sheet" aria-hidden="true"></section>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A) Class hard region-locked JP app: complete Japanese (ja) + English (en) UI.
+// Other browser languages safely fall back to English per webapp-kit/languages.md.
+const messages = {
+  "ja": {
+    "name": "日本語",
+    "appTitle": "源泉10.21%＆インボイス速算",
+    "betaBadge": "Beta",
+    "regionBadge": "日本国内税制向け",
+    "language": "言語",
+    "auto": "自動検出",
+    "help": "使い方・ルール",
+    "close": "閉じる",
+    "modeGroupLabel": "計算の基準",
+    "modeBase": "税抜から",
+    "modeGross": "税込から",
+    "modeNet": "手取りから逆算",
+    "amountLabel": "基準金額（円）",
+    "amountHintBase": "報酬本体（税抜）を入力",
+    "amountHintGross": "請求総額（税込）を入力",
+    "amountHintNet": "希望の手取り振込額を入力",
+    "clearAmount": "金額をクリア",
+    "presetLabel": "よく使う金額",
+    "taxRateLabel": "消費税（インボイス）",
+    "tax10": "10% 標準",
+    "tax8": "8% 軽減",
+    "tax0": "0% 対象外",
+    "roundingLabel": "端数処理",
+    "roundFloor": "切り捨て",
+    "roundRound": "四捨五入",
+    "roundCeil": "切り上げ",
+    "whLabel": "源泉徴収",
+    "whOn": "あり (10.21% / 20.42%)",
+    "whOff": "なし (0%)",
+    "whBasisLabel": "源泉徴収の計算対象",
+    "whBasisBase": "税抜額から（原則）",
+    "whBasisGross": "税込額から",
+    "resultTitle": "試算結果",
+    "resBase": "報酬本体（税抜）",
+    "resTax": "消費税",
+    "resGross": "請求合計（税込）",
+    "resWh": "源泉徴収税額",
+    "resWhNoteNone": "源泉徴収なし",
+    "resWhNoteLow": "10.21%（1円未満切り捨て）",
+    "resWhNoteHigh": "100万円まで ¥102,100 ＋ 超過分 20.42%",
+    "resWhGrossNote": "税込金額ベースで計算",
+    "resNet": "差引振込額（手取り）",
+    "roundingDiffNote": "1円単位の端数により目標額との差が {diff} 円生じます（最も近い金額を表示）。",
+    "disclaimer": "※ 本ツールの結果は端末内での試算目安であり、正式な税務・法律助言ではありません（国税庁 源泉徴収税額 10.21%・20.42% および 適格請求書等保存方式 10%・8% 端数処理規定に基づく参考値）。",
+    "copyResult": "内訳をコピー",
+    "openInvoice": "簡易請求書・印刷",
+    "shareCalc": "計算リンク共有",
+    "clear": "リセット",
+    "copiedToast": "クリップボードにコピーしました",
+    "sharedToast": "共有リンクをコピーしました",
+    "copyFailToast": "コピーできませんでした",
+    "invDialogTitle": "簡易請求書（A4印刷・PDF保存）",
+    "invDate": "請求日",
+    "invDueDate": "お支払期限（任意）",
+    "invNo": "請求書番号（任意）",
+    "invClient": "宛名（請求先）",
+    "invClientPh": "例：株式会社〇〇 御中",
+    "invSubject": "件名・品目",
+    "invSubjectPh": "例：Web制作・デザイン業務委託費",
+    "invFrom": "請求元（氏名・屋号・住所）",
+    "invFromPh": "例：山田 太郎 / 東京都〇〇区...",
+    "invTNumber": "登録番号（T番号・任意）",
+    "invTNumberPh": "T1234567890123",
+    "invTValid": "T＋13桁の形式が有効です",
+    "invTInvalid": "Tの後に半角数字13桁を入力してください",
+    "invBank": "振込先口座（任意）",
+    "invBankPh": "例：〇〇銀行 〇〇支店 普通 1234567 口座名義",
+    "invPreviewNote": "下の「印刷 / PDF保存」を押すと、A4請求書レイアウトのみが印刷・PDF化されます（入力内容は端末内にのみ保存）。",
+    "invPrint": "印刷 / PDF保存",
+    "invClear": "請求書情報をクリア",
+    "printDocTitle": "請求書",
+    "printNoLabel": "請求書番号",
+    "printDateLabel": "請求日",
+    "printDueLabel": "お支払期限",
+    "printFromLabel": "請求元",
+    "printTLabel": "登録番号",
+    "printSummaryLead": "下記の通りご請求申し上げます。",
+    "printNetLabel": "差引お支払金額（源泉徴収後）",
+    "printGrossLabel": "ご請求総額（税込）",
+    "printColItem": "品目・内容",
+    "printColRate": "税率",
+    "printColAmount": "金額（円）",
+    "printDefaultItem": "業務委託報酬",
+    "printBreakdownTitle": "適格請求書 税率別内訳",
+    "printBankTitle": "お振込先",
+    "printFooterNote": "※ 源泉徴収税額は支払者にて納付いただく金額の目安です。端末内ローカル試算により作成。",
+    "helpIntro": "フリーランス・個人事業主向けの、**源泉徴収（10.21%／20.42%）とインボイス（10%／8%）**を双方向に計算し、簡易請求書まで印刷できるオフライン対応ツールです（すべて端末内で計算され、外部送信は一切ありません）。",
+    "helpModes": "**双方向モード**：「税抜から」「税込から」「手取りから逆算」を切り替えられます。手取り逆算では1円単位の丸め誤差を考慮し、実際の税抜請求額が即座に一致する値を求めます。",
+    "helpRules": "**税制ルール**：源泉徴収は**100万円以下 10.21%**、**100万円超 20.42%**（1円未満切り捨て）です。請求書上で報酬と消費税が明確に区分されている場合は**税抜額から源泉徴収**するのが原則です。消費税の端数処理はインボイス制度の「1請求書・税率ごとに1回」に準拠しています。",
+    "helpInvoice": "**簡易請求書・共有**：宛名やT番号（T＋13桁）、振込先を入力してそのままA4印刷・PDF保存ができます。「計算リンク共有」では金額と税率設定のみをURLに含め、宛名や口座情報は含めません。",
+    "helpDisclaimer": "**免責・参照規定**：本ツールは試算補助用であり、税理士法上の個別税務相談・公式申告書作成には該当しません。正確な取扱いは国税庁タックスアンサー No.2792 等をご確認ください。",
+    "installTitle": "アプリ化・オフライン利用",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "otherApps": "TaiOne の他のアプリを見る ↗",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+  },
+  "en": {
+    "name": "English",
+    "appTitle": "JP Withholding & Invoice Calc",
+    "betaBadge": "Beta",
+    "regionBadge": "Japan Tax Rules",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "modeGroupLabel": "Calculation direction",
+    "modeBase": "From Base Fee",
+    "modeGross": "From Gross",
+    "modeNet": "From Net (Reverse)",
+    "amountLabel": "Amount (JPY)",
+    "amountHintBase": "Enter base fee excluding tax",
+    "amountHintGross": "Enter invoice gross including tax",
+    "amountHintNet": "Enter desired take-home bank transfer",
+    "clearAmount": "Clear amount",
+    "presetLabel": "Quick amounts",
+    "taxRateLabel": "Consumption Tax (Invoice)",
+    "tax10": "10% Standard",
+    "tax8": "8% Reduced",
+    "tax0": "0% Exempt",
+    "roundingLabel": "Tax Rounding",
+    "roundFloor": "Floor",
+    "roundRound": "Round Half-Up",
+    "roundCeil": "Ceil",
+    "whLabel": "Withholding Tax (源泉徴収)",
+    "whOn": "Apply (10.21% / 20.42%)",
+    "whOff": "None (0%)",
+    "whBasisLabel": "Withholding Base",
+    "whBasisBase": "Excl. Tax (Standard)",
+    "whBasisGross": "Incl. Tax (Lump sum)",
+    "resultTitle": "Calculation Breakdown",
+    "resBase": "Base Fee (Excl. Tax)",
+    "resTax": "Consumption Tax",
+    "resGross": "Invoice Total (Gross)",
+    "resWh": "Withholding Tax",
+    "resWhNoteNone": "No withholding applied",
+    "resWhNoteLow": "10.21% (floored to 1 JPY)",
+    "resWhNoteHigh": "¥102,100 up to ¥1M + 20.42% on excess",
+    "resWhGrossNote": "Calculated on tax-inclusive total",
+    "resNet": "Net Take-Home (Transfer)",
+    "roundingDiffNote": "Due to 1-yen integer rounding, actual result differs by {diff} JPY (closest integer shown).",
+    "disclaimer": "For local estimation only; not formal tax or legal advice (based on Japan NTA 10.21%/20.42% withholding & 10%/8% Qualified Invoice rounding rules).",
+    "copyResult": "Copy Summary",
+    "openInvoice": "Simple Invoice / Print",
+    "shareCalc": "Share Link",
+    "clear": "Reset",
+    "copiedToast": "Copied breakdown to clipboard",
+    "sharedToast": "Copied share link to clipboard",
+    "copyFailToast": "Could not copy automatically",
+    "invDialogTitle": "Simple Invoice (A4 Print / PDF)",
+    "invDate": "Issue Date",
+    "invDueDate": "Due Date (Optional)",
+    "invNo": "Invoice No. (Optional)",
+    "invClient": "Bill To (Client)",
+    "invClientPh": "e.g. Acme K.K.",
+    "invSubject": "Item / Description",
+    "invSubjectPh": "e.g. Design & Development Fee",
+    "invFrom": "From (Name / Studio / Address)",
+    "invFromPh": "e.g. Taro Yamada / Tokyo...",
+    "invTNumber": "Qualified Invoice T-Number (Optional)",
+    "invTNumberPh": "T1234567890123",
+    "invTValid": "Valid T + 13 digits format",
+    "invTInvalid": "Enter 'T' followed by 13 digits",
+    "invBank": "Bank Transfer Details (Optional)",
+    "invBankPh": "e.g. Bank / Branch / Account No. / Holder",
+    "invPreviewNote": "Click Print / Save PDF below to export a clean A4 invoice. Client & bank details stay only on your device.",
+    "invPrint": "Print / Save PDF",
+    "invClear": "Clear Invoice Fields",
+    "printDocTitle": "INVOICE / 請求書",
+    "printNoLabel": "Invoice No.",
+    "printDateLabel": "Issue Date",
+    "printDueLabel": "Due Date",
+    "printFromLabel": "From",
+    "printTLabel": "Reg. No.",
+    "printSummaryLead": "Please find the invoice details below.",
+    "printNetLabel": "Net Payable (After Withholding)",
+    "printGrossLabel": "Invoice Total (Incl. Tax)",
+    "printColItem": "Description",
+    "printColRate": "Tax",
+    "printColAmount": "Amount (JPY)",
+    "printDefaultItem": "Freelance Service Fee",
+    "printBreakdownTitle": "Qualified Invoice Tax Breakdown",
+    "printBankTitle": "Bank Transfer Details",
+    "printFooterNote": "Withholding tax is remitted by the payer. Generated locally for estimation reference.",
+    "helpIntro": "A local, offline-ready **Japan freelancer withholding tax (10.21% / 20.42%) and Qualified Invoice (10% / 8%)** two-way calculator with printable simple invoice. All calculations run strictly in your browser with zero uploads.",
+    "helpModes": "**Two-Way Modes**: Switch between **From Base Fee**, **From Gross**, and **From Net (Reverse)**. Reverse mode solves exact 1-yen integer rounding so your billed amount produces the target bank deposit.",
+    "helpRules": "**Japan Tax Rules**: Withholding tax is **10.21%** up to ¥1,000,000 and **20.42%** on the excess (always floored to 1 yen). When consumption tax is clearly separated on the invoice, withholding applies to the **tax-excluded base**. Invoice tax rounding applies once per tax rate.",
+    "helpInvoice": "**Simple Invoice & Share**: Fill optional client, T-number (`T` + 13 digits), and bank details to print or save an A4 PDF. **Share Link** encodes only the amount and tax settings—never your personal invoice fields.",
+    "helpDisclaimer": "**Disclaimer**: Applies strictly to Japanese tax rules. Provided for estimation convenience only and is not formal tax or legal advice. Verify specific cases against NTA Tax Answer No. 2792.",
+    "installTitle": "Install & Offline Use",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "otherApps": "See TaiOne’s other apps ↗",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'ja') return 'ja';
+  if (base === 'en') return 'en';
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Exact integer yen calculation engine for Japanese freelance withholding tax (源泉徴収税)
+// and Qualified Invoice System (インボイス制度) consumption tax rounding.
+// Reference: National Tax Agency (国税庁) No.2792 & Qualified Invoice rules.
+const WH_THRESHOLD = 1000000;
+const WH_LOW_NUM = 1021;   // 10.21% (10% + 0.21% reconstruction special income tax)
+const WH_HIGH_NUM = 2042;  // 20.42% (20% + 0.42% reconstruction special income tax)
+const WH_DENOM = 10000;
+const WH_AT_THRESHOLD = 102100; // 1,000,000 * 10.21%
+const MAX_YEN = 999999999999; // < 1 trillion yen, keeps all integer products well within Number.MAX_SAFE_INTEGER
+
+function normalizeOptions(raw) {
+  const opts = raw && typeof raw === 'object' ? raw : {};
+  const taxRate = [0, 8, 10].includes(Number(opts.taxRate)) ? Number(opts.taxRate) : 10;
+  const rounding = ['floor', 'round', 'ceil'].includes(opts.rounding) ? opts.rounding : 'floor';
+  const withholding = opts.withholding === false ? false : true;
+  const whBasis = opts.whBasis === 'gross' ? 'gross' : 'base';
+  return { taxRate, rounding, withholding, whBasis };
+}
+
+function clampYen(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num) || num <= 0) return 0;
+  return Math.min(MAX_YEN, Math.floor(num));
+}
+
+function calcTax(base, taxRate, rounding) {
+  if (!base || !taxRate) return 0;
+  const numerator = base * taxRate;
+  if (rounding === 'round') return Math.floor((numerator + 50) / 100);
+  if (rounding === 'ceil') return Math.floor((numerator + 99) / 100);
+  return Math.floor(numerator / 100);
+}
+
+function calcWithholding(subject, enabled) {
+  if (!enabled || subject <= 0) return { total: 0, tier1: 0, tier2: 0 };
+  if (subject <= WH_THRESHOLD) {
+    const total = Math.floor((subject * WH_LOW_NUM) / WH_DENOM);
+    return { total, tier1: total, tier2: 0 };
+  }
+  const excess = subject - WH_THRESHOLD;
+  const tier2 = Math.floor((excess * WH_HIGH_NUM) / WH_DENOM);
+  return {
+    total: WH_AT_THRESHOLD + tier2,
+    tier1: WH_AT_THRESHOLD,
+    tier2
+  };
+}
+
+function computeFromBase(rawBase, rawOpts) {
+  const opts = normalizeOptions(rawOpts);
+  const base = clampYen(rawBase);
+  const tax = calcTax(base, opts.taxRate, opts.rounding);
+  const gross = base + tax;
+  const whSubject = opts.whBasis === 'gross' && opts.taxRate > 0 ? gross : base;
+  const wh = calcWithholding(whSubject, opts.withholding);
+  const net = gross - wh.total;
+  return {
+    mode: 'base',
+    base,
+    tax,
+    gross,
+    withholding: wh.total,
+    tier1: wh.tier1,
+    tier2: wh.tier2,
+    net,
+    whSubject,
+    exactMatch: true,
+    diff: 0,
+    target: base,
+    options: opts
+  };
+}
+
+function pickClosest(candidates, target, field) {
+  let best = candidates[0];
+  let bestAbs = Math.abs(best[field] - target);
+  for (let i = 1; i < candidates.length; i++) {
+    const c = candidates[i];
+    const abs = Math.abs(c[field] - target);
+    const cDiff = c[field] - target;
+    const bDiff = best[field] - target;
+    if (abs < bestAbs || (abs === bestAbs && cDiff >= 0 && bDiff < 0)) {
+      best = c;
+      bestAbs = abs;
+    }
+  }
+  return {
+    ...best,
+    exactMatch: best[field] === target,
+    diff: best[field] - target,
+    target
+  };
+}
+
+function solveFromGross(rawGross, rawOpts) {
+  const opts = normalizeOptions(rawOpts);
+  const targetGross = clampYen(rawGross);
+  if (targetGross === 0) {
+    return { ...computeFromBase(0, opts), mode: 'gross', target: 0 };
+  }
+  let lo = 0;
+  let hi = targetGross;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi + 1) / 2);
+    if (mid + calcTax(mid, opts.taxRate, opts.rounding) <= targetGross) lo = mid;
+    else hi = mid - 1;
+  }
+  const candidates = [];
+  for (let b = Math.max(0, lo - 2); b <= Math.min(MAX_YEN, lo + 2); b++) {
+    candidates.push(computeFromBase(b, opts));
+  }
+  const exact = candidates.find(c => c.gross === targetGross);
+  if (exact) {
+    return { ...exact, mode: 'gross', exactMatch: true, diff: 0, target: targetGross };
+  }
+  return { ...pickClosest(candidates, targetGross, 'gross'), mode: 'gross' };
+}
+
+function solveFromNet(rawNet, rawOpts) {
+  const opts = normalizeOptions(rawOpts);
+  const targetNet = clampYen(rawNet);
+  if (targetNet === 0) {
+    return { ...computeFromBase(0, opts), mode: 'net', target: 0 };
+  }
+  // Smallest slope is at >1M with 0% tax & 20.42% WH (~0.7958), so targetNet / 0.7 is always a safe upper bound.
+  let lo = 0;
+  let hi = Math.min(MAX_YEN, Math.ceil(targetNet / 0.7) + 100);
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    const val = computeFromBase(mid, opts).net;
+    if (val < targetNet) lo = mid + 1;
+    else hi = mid;
+  }
+  const candidates = [];
+  const start = Math.max(0, lo - 3);
+  const end = Math.min(MAX_YEN, lo + 3);
+  for (let b = start; b <= end; b++) {
+    candidates.push(computeFromBase(b, opts));
+  }
+  const exact = candidates.find(c => c.net === targetNet);
+  if (exact) {
+    return { ...exact, mode: 'net', exactMatch: true, diff: 0, target: targetNet };
+  }
+  return { ...pickClosest(candidates, targetNet, 'net'), mode: 'net' };
+}
+
+function calculate(mode, amount, rawOpts) {
+  if (mode === 'gross') return solveFromGross(amount, rawOpts);
+  if (mode === 'net') return solveFromNet(amount, rawOpts);
+  return computeFromBase(amount, rawOpts);
+}
+
+function validateTNumber(value) {
+  const cleaned = String(value || '').trim().toUpperCase();
+  if (!cleaned) return { valid: true, empty: true, normalized: '' };
+  const ok = /^T\d{13}$/.test(cleaned);
+  return { valid: ok, empty: false, normalized: cleaned };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    WH_THRESHOLD,
+    WH_AT_THRESHOLD,
+    MAX_YEN,
+    normalizeOptions,
+    calcTax,
+    calcWithholding,
+    computeFromBase,
+    solveFromGross,
+    solveFromNet,
+    calculate,
+    validateTNumber
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const LANG_KEY = 'jp-invoice-calc.language';
+const STATE_KEY = 'jp-invoice-calc.state.v1';
+const INVOICE_KEY = 'jp-invoice-calc.invoice.v1';
+
+const language = el('language');
+const helpDialog = el('helpDialog');
+const invoiceDialog = el('invoiceDialog');
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
+
+const state = {
+  mode: 'base',
+  amount: 100000,
+  taxRate: 10,
+  rounding: 'floor',
+  withholding: true,
+  whBasis: 'base'
+};
+
+const invoiceData = {
+  date: '',
+  dueDate: '',
+  no: '',
+  client: '',
+  subject: '',
+  from: '',
+  tNumber: '',
+  bank: ''
+};
+
+let toastTimer = null;
+let lastResult = null;
+
+function safeGet(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function safeSet(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {}
+}
+
+function todayISO() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function fmtYen(n) {
+  return '¥' + Math.round(Number(n) || 0).toLocaleString('en-US');
+}
+
+function fmtNegYen(n) {
+  const val = Math.round(Number(n) || 0);
+  return val > 0 ? '−¥' + val.toLocaleString('en-US') : '¥0';
+}
+
+function renderVersionLine() {
+  const verEl = el('version');
+  if (!verEl) return;
+  verEl.textContent = '';
+  const rel = typeof RELEASE === 'string' ? RELEASE : 'v001';
+  verEl.append(document.createTextNode(rel + ' · Beta '));
+  const authorSpan = document.createElement('span');
+  authorSpan.style.opacity = '0.78';
+  authorSpan.textContent = 'by TaiOne';
+  verEl.append(authorSpan);
+}
+
+function renderRichParagraph(node, text) {
+  node.textContent = '';
+  const parts = String(text || '').split(/(\*\*[^*]+\*\*)/g);
+  for (const part of parts) {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      const strong = document.createElement('strong');
+      strong.textContent = part.slice(2, -2);
+      node.append(strong);
+    } else {
+      node.append(document.createTextNode(part));
+    }
+  }
+}
+
+function showToast(msg) {
+  const toast = el('toast');
+  if (!toast) return;
+  toast.textContent = msg;
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 1800);
+}
+
+function applySavedState() {
+  const saved = safeGet(STATE_KEY);
+  if (saved && saved.schemaVersion === 1) {
+    if (['base', 'gross', 'net'].includes(saved.mode)) state.mode = saved.mode;
+    if (Number.isFinite(Number(saved.amount)) && Number(saved.amount) >= 0) {
+      state.amount = Math.min(MAX_YEN, Math.floor(Number(saved.amount)));
+    }
+    if ([0, 8, 10].includes(Number(saved.taxRate))) state.taxRate = Number(saved.taxRate);
+    if (['floor', 'round', 'ceil'].includes(saved.rounding)) state.rounding = saved.rounding;
+    if (typeof saved.withholding === 'boolean') state.withholding = saved.withholding;
+    if (['base', 'gross'].includes(saved.whBasis)) state.whBasis = saved.whBasis;
+  }
+
+  // Hash parameters override calculation values cleanly (never personal invoice fields)
+  if (location.hash && location.hash.length > 1) {
+    const hashParams = new URLSearchParams(location.hash.slice(1));
+    const hm = hashParams.get('mode');
+    if (['base', 'gross', 'net'].includes(hm)) state.mode = hm;
+    const ha = hashParams.get('amount');
+    if (ha !== null && /^\d{1,12}$/.test(ha)) state.amount = Math.min(MAX_YEN, Number(ha));
+    const ht = hashParams.get('tax');
+    if (ht !== null && [0, 8, 10].includes(Number(ht))) state.taxRate = Number(ht);
+    const hr = hashParams.get('round');
+    if (['floor', 'round', 'ceil'].includes(hr)) state.rounding = hr;
+    const hw = hashParams.get('wh');
+    if (hw === '0' || hw === '1') state.withholding = hw === '1';
+    const hb = hashParams.get('basis');
+    if (['base', 'gross'].includes(hb)) state.whBasis = hb;
+  }
+
+  const savedInv = safeGet(INVOICE_KEY);
+  if (savedInv && savedInv.schemaVersion === 1) {
+    for (const k of Object.keys(invoiceData)) {
+      if (typeof savedInv[k] === 'string') invoiceData[k] = savedInv[k];
+    }
+  }
+  if (!invoiceData.date) invoiceData.date = todayISO();
+}
+
+function persistState() {
+  safeSet(STATE_KEY, { schemaVersion: 1, ...state });
+}
+
+function persistInvoice() {
+  safeSet(INVOICE_KEY, { schemaVersion: 1, ...invoiceData });
+}
+
+function syncControlsUI() {
+  const t = messages[currentLang()];
+  for (const btn of document.querySelectorAll('.seg-btn')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.mode === state.mode));
+  }
+  for (const btn of document.querySelectorAll('[data-tax]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.tax) === state.taxRate));
+  }
+  for (const btn of document.querySelectorAll('[data-round]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.round === state.rounding));
+  }
+  for (const btn of document.querySelectorAll('[data-wh]')) {
+    btn.setAttribute('aria-pressed', String((btn.dataset.wh === '1') === state.withholding));
+  }
+  for (const btn of document.querySelectorAll('[data-basis]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.basis === state.whBasis));
+  }
+
+  el('roundingGroup').hidden = state.taxRate === 0;
+  el('whBasisGroup').hidden = !state.withholding || state.taxRate === 0;
+
+  const hintKey = state.mode === 'gross' ? 'amountHintGross' : state.mode === 'net' ? 'amountHintNet' : 'amountHintBase';
+  el('amountHint').dataset.text = hintKey;
+  el('amountHint').textContent = t[hintKey];
+
+  const amountInput = el('amount');
+  const expectedText = state.amount > 0 ? state.amount.toLocaleString('en-US') : '';
+  if (document.activeElement !== amountInput) {
+    amountInput.value = expectedText;
+  }
+  el('clearAmount').hidden = !amountInput.value;
+}
+
+function renderCalculation() {
+  const t = messages[currentLang()];
+  const res = calculate(state.mode, state.amount, state);
+  lastResult = res;
+
+  el('outBase').textContent = fmtYen(res.base);
+  el('outTax').textContent = fmtYen(res.tax);
+  el('outGross').textContent = fmtYen(res.gross);
+  el('outWh').textContent = fmtNegYen(res.withholding);
+  el('outNet').textContent = fmtYen(res.net);
+
+  const roundName = state.rounding === 'round' ? t.roundRound : state.rounding === 'ceil' ? t.roundCeil : t.roundFloor;
+  el('outTaxMeta').textContent = state.taxRate > 0 ? `${state.taxRate}% · ${roundName}` : '0%';
+
+  if (!state.withholding) {
+    el('outWhMeta').textContent = t.resWhNoteNone;
+  } else {
+    const tierNote = res.whSubject > WH_THRESHOLD ? t.resWhNoteHigh : t.resWhNoteLow;
+    el('outWhMeta').textContent = state.whBasis === 'gross' && state.taxRate > 0
+      ? `${tierNote} (${t.resWhGrossNote})`
+      : tierNote;
+  }
+
+  const diffNote = el('diffNote');
+  if (!res.exactMatch && res.diff !== 0) {
+    const signed = res.diff > 0 ? `+${res.diff}` : `${res.diff}`;
+    diffNote.textContent = t.roundingDiffNote.replace('{diff}', signed);
+    diffNote.hidden = false;
+  } else {
+    diffNote.hidden = true;
+    diffNote.textContent = '';
+  }
+
+  // Update invoice preview box & print area
+  el('invPrevBase').textContent = fmtYen(res.base);
+  el('invPrevTax').textContent = fmtYen(res.tax);
+  el('invPrevGross').textContent = fmtYen(res.gross);
+  el('invPrevWh').textContent = fmtNegYen(res.withholding);
+  el('invPrevNet').textContent = fmtYen(res.net);
+  renderPrintSheet(res);
+}
+
+function makeEl(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function renderPrintSheet(res) {
+  const t = messages[currentLang()];
+  const area = el('printArea');
+  if (!area) return;
+  area.replaceChildren();
+
+  const head = makeEl('div', 'p-head');
+  head.append(makeEl('h1', 'p-title', t.printDocTitle));
+  const meta = makeEl('div', 'p-meta');
+  if (invoiceData.no.trim()) meta.append(makeEl('div', '', `${t.printNoLabel}: ${invoiceData.no.trim()}`));
+  meta.append(makeEl('div', '', `${t.printDateLabel}: ${invoiceData.date || todayISO()}`));
+  if (invoiceData.dueDate) meta.append(makeEl('div', '', `${t.printDueLabel}: ${invoiceData.dueDate}`));
+  head.append(meta);
+
+  const parties = makeEl('div', 'p-parties');
+  const clientName = invoiceData.client.trim() || (currentLang() === 'ja' ? '＿＿＿＿＿＿＿＿＿＿ 御中' : 'Client Name');
+  parties.append(makeEl('div', 'p-client', clientName));
+  const fromBox = makeEl('div', 'p-from');
+  const fromText = invoiceData.from.trim() || t.printFromLabel;
+  fromBox.append(makeEl('div', '', fromText));
+  const tCheck = validateTNumber(invoiceData.tNumber);
+  if (!tCheck.empty) {
+    fromBox.append(makeEl('div', '', `${t.printTLabel}: ${tCheck.normalized}`));
+  }
+  parties.append(fromBox);
+
+  const lead = makeEl('p', '', t.printSummaryLead);
+  const summaryBox = makeEl('div', 'p-summary-box');
+  summaryBox.append(
+    makeEl('span', '', state.withholding ? t.printNetLabel : t.printGrossLabel),
+    makeEl('strong', '', fmtYen(state.withholding ? res.net : res.gross))
+  );
+
+  const table = makeEl('table', 'p-table');
+  const thead = document.createElement('thead');
+  const hr = document.createElement('tr');
+  hr.append(
+    makeEl('th', '', t.printColItem),
+    makeEl('th', 'num', t.printColRate),
+    makeEl('th', 'num', t.printColAmount)
+  );
+  thead.append(hr);
+  const tbody = document.createElement('tbody');
+  const addRow = (label, rate, amt) => {
+    const tr = document.createElement('tr');
+    tr.append(makeEl('td', '', label), makeEl('td', 'num', rate), makeEl('td', 'num', amt));
+    tbody.append(tr);
+  };
+  addRow(invoiceData.subject.trim() || t.printDefaultItem, `${state.taxRate}%`, fmtYen(res.base));
+  addRow(t.resTax, `${state.taxRate}%`, fmtYen(res.tax));
+  addRow(t.resGross, '—', fmtYen(res.gross));
+  if (state.withholding) {
+    addRow(t.resWh, res.whSubject > WH_THRESHOLD ? '10.21%/20.42%' : '10.21%', fmtNegYen(res.withholding));
+    addRow(t.resNet, '—', fmtYen(res.net));
+  }
+  table.append(thead, tbody);
+
+  const subtable = makeEl('table', 'p-subtable');
+  const stHead = document.createElement('thead');
+  const stHr = document.createElement('tr');
+  const stTitle = makeEl('th', '', t.printBreakdownTitle);
+  stTitle.colSpan = 2;
+  stHr.append(stTitle);
+  stHead.append(stHr);
+  const stBody = document.createElement('tbody');
+  const tr1 = document.createElement('tr');
+  tr1.append(makeEl('td', '', `${state.taxRate}% ${t.resBase}`), makeEl('td', 'num', fmtYen(res.base)));
+  const tr2 = document.createElement('tr');
+  tr2.append(makeEl('td', '', `${state.taxRate}% ${t.resTax}`), makeEl('td', 'num', fmtYen(res.tax)));
+  stBody.append(tr1, tr2);
+  subtable.append(stHead, stBody);
+
+  area.append(head, parties, lead, summaryBox, table, subtable);
+
+  if (invoiceData.bank.trim()) {
+    const bank = makeEl('div', 'p-bank');
+    bank.append(makeEl('strong', '', t.printBankTitle + '\n'), document.createTextNode(invoiceData.bank.trim()));
+    area.append(bank);
+  }
+  area.append(makeEl('p', 'p-foot', t.printFooterNote));
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    if (el(id)) el(id).setAttribute('aria-label', t[id]);
+  }
+  el('invClose').setAttribute('aria-label', t.close);
+  el('clearAmount').setAttribute('aria-label', t.clearAmount);
+
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  for (const node of document.querySelectorAll('[data-rich]')) {
+    const key = node.dataset.rich;
+    if (Object.hasOwn(t, key)) renderRichParagraph(node, t[key]);
+  }
+  for (const node of document.querySelectorAll('[data-ph]')) {
+    const key = node.dataset.ph;
+    if (Object.hasOwn(t, key)) node.placeholder = t[key];
+  }
+
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'jp-invoice-calc', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+
+  syncControlsUI();
+  renderCalculation();
+  updateTNumberFeedback();
+}
+
+function updateTNumberFeedback() {
+  const t = messages[currentLang()];
+  const statusEl = el('invTStatus');
+  const check = validateTNumber(invoiceData.tNumber);
+  statusEl.className = 'field-hint';
+  if (check.empty) {
+    statusEl.textContent = '';
+  } else if (check.valid) {
+    statusEl.classList.add('ok');
+    statusEl.textContent = t.invTValid;
+  } else {
+    statusEl.classList.add('bad');
+    statusEl.textContent = t.invTInvalid;
+  }
+}
+
+function buildSummaryText() {
+  const t = messages[currentLang()];
+  const res = lastResult || calculate(state.mode, state.amount, state);
+  const lines = [
+    t.appTitle,
+    `${t.resBase}: ${fmtYen(res.base)}`,
+    `${t.resTax} (${state.taxRate}%): ${fmtYen(res.tax)}`,
+    `${t.resGross}: ${fmtYen(res.gross)}`
+  ];
+  if (state.withholding) {
+    lines.push(`${t.resWh}: ${fmtNegYen(res.withholding)}`);
+  }
+  lines.push(`${t.resNet}: ${fmtYen(res.net)}`);
+  return lines.join('\n');
+}
+
+function buildShareURL() {
+  const base = location.protocol === 'file:'
+    ? 'https://peterkuo.github.io/jp-invoice-calc/'
+    : location.origin + location.pathname;
+  const params = new URLSearchParams({
+    mode: state.mode,
+    amount: String(state.amount),
+    tax: String(state.taxRate),
+    round: state.rounding,
+    wh: state.withholding ? '1' : '0',
+    basis: state.whBasis
+  });
+  return base + '#' + params.toString();
+}
+
+async function copyText(text, successMsg) {
+  const t = messages[currentLang()];
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(successMsg);
+      return;
+    }
+  } catch {}
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? successMsg : t.copyFailToast);
+  } catch {
+    showToast(t.copyFailToast);
+  }
+}
+
+function wireEvents() {
+  language.onchange = () => {
+    choice = matchLanguage(language.value);
+    try {
+      if (choice) localStorage.setItem(LANG_KEY, choice);
+      else localStorage.removeItem(LANG_KEY);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+  window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+  el('help').onclick = () => helpDialog.showModal();
+  el('fatalReload').onclick = () => {
+    try { localStorage.removeItem(STATE_KEY); } catch {}
+    state.mode = 'base';
+    state.amount = 100000;
+    state.taxRate = 10;
+    state.rounding = 'floor';
+    state.withholding = true;
+    state.whBasis = 'base';
+    el('fatalError').hidden = true;
+    syncControlsUI();
+    renderCalculation();
+  };
+
+  for (const btn of document.querySelectorAll('.seg-btn')) {
+    btn.onclick = () => {
+      state.mode = btn.dataset.mode;
+      persistState();
+      syncControlsUI();
+      renderCalculation();
+    };
+  }
+
+  const amountInput = el('amount');
+  amountInput.oninput = () => {
+    const digits = amountInput.value.replace(/[^\d]/g, '');
+    state.amount = digits ? Math.min(MAX_YEN, Number(digits)) : 0;
+    el('clearAmount').hidden = !digits;
+    persistState();
+    renderCalculation();
+  };
+  amountInput.onblur = () => {
+    amountInput.value = state.amount > 0 ? state.amount.toLocaleString('en-US') : '';
+    el('clearAmount').hidden = !amountInput.value;
+  };
+  amountInput.onfocus = () => {
+    amountInput.value = state.amount > 0 ? String(state.amount) : '';
+  };
+
+  el('clearAmount').onclick = () => {
+    state.amount = 0;
+    amountInput.value = '';
+    el('clearAmount').hidden = true;
+    persistState();
+    renderCalculation();
+    amountInput.focus();
+  };
+
+  for (const btn of document.querySelectorAll('.preset-btn')) {
+    btn.onclick = () => {
+      state.amount = Number(btn.dataset.amount) || 0;
+      amountInput.value = state.amount.toLocaleString('en-US');
+      el('clearAmount').hidden = false;
+      persistState();
+      renderCalculation();
+    };
+  }
+
+  for (const btn of document.querySelectorAll('[data-tax]')) {
+    btn.onclick = () => {
+      state.taxRate = Number(btn.dataset.tax);
+      persistState();
+      syncControlsUI();
+      renderCalculation();
+    };
+  }
+
+  for (const btn of document.querySelectorAll('[data-round]')) {
+    btn.onclick = () => {
+      state.rounding = btn.dataset.round;
+      persistState();
+      syncControlsUI();
+      renderCalculation();
+    };
+  }
+
+  for (const btn of document.querySelectorAll('[data-wh]')) {
+    btn.onclick = () => {
+      state.withholding = btn.dataset.wh === '1';
+      persistState();
+      syncControlsUI();
+      renderCalculation();
+    };
+  }
+
+  for (const btn of document.querySelectorAll('[data-basis]')) {
+    btn.onclick = () => {
+      state.whBasis = btn.dataset.basis;
+      persistState();
+      syncControlsUI();
+      renderCalculation();
+    };
+  }
+
+  el('copyBtn').onclick = () => {
+    const t = messages[currentLang()];
+    copyText(buildSummaryText(), t.copiedToast);
+  };
+
+  el('shareBtn').onclick = async () => {
+    const t = messages[currentLang()];
+    const url = buildShareURL();
+    if (navigator.share && location.protocol !== 'file:') {
+      try {
+        await navigator.share({ title: t.appTitle, text: buildSummaryText(), url });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    await copyText(url, t.sharedToast);
+  };
+
+  el('resetBtn').onclick = () => {
+    state.mode = 'base';
+    state.amount = 0;
+    state.taxRate = 10;
+    state.rounding = 'floor';
+    state.withholding = true;
+    state.whBasis = 'base';
+    amountInput.value = '';
+    if (location.hash && location.protocol !== 'file:') {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+    persistState();
+    syncControlsUI();
+    renderCalculation();
+  };
+
+  el('openInvoice'); // keep ref clear
+  el('invoiceBtn').onclick = () => {
+    el('invDate').value = invoiceData.date || todayISO();
+    el('invDueDate').value = invoiceData.dueDate;
+    el('invNo').value = invoiceData.no;
+    el('invClient').value = invoiceData.client;
+    el('invSubject').value = invoiceData.subject;
+    el('invFrom').value = invoiceData.from;
+    el('invTNumber').value = invoiceData.tNumber;
+    el('invBank').value = invoiceData.bank;
+    updateTNumberFeedback();
+    renderCalculation();
+    invoiceDialog.showModal();
+  };
+
+  const bindInv = (id, key) => {
+    el(id).oninput = () => {
+      invoiceData[key] = el(id).value;
+      if (key === 'tNumber') updateTNumberFeedback();
+      persistInvoice();
+      renderPrintSheet(lastResult || calculate(state.mode, state.amount, state));
+    };
+  };
+  bindInv('invDate', 'date');
+  bindInv('invDueDate', 'dueDate');
+  bindInv('invNo', 'no');
+  bindInv('invClient', 'client');
+  bindInv('invSubject', 'subject');
+  bindInv('invFrom', 'from');
+  bindInv('invTNumber', 'tNumber');
+  bindInv('invBank', 'bank');
+
+  el('invPrint').onclick = () => {
+    renderPrintSheet(lastResult || calculate(state.mode, state.amount, state));
+    window.print();
+  };
+
+  el('invClear').onclick = () => {
+    for (const k of Object.keys(invoiceData)) invoiceData[k] = '';
+    invoiceData.date = todayISO();
+    el('invDate').value = invoiceData.date;
+    el('invDueDate').value = '';
+    el('invNo').value = '';
+    el('invClient').value = '';
+    el('invSubject').value = '';
+    el('invFrom').value = '';
+    el('invTNumber').value = '';
+    el('invBank').value = '';
+    persistInvoice();
+    updateTNumberFeedback();
+    renderPrintSheet(lastResult || calculate(state.mode, state.amount, state));
+  };
+
+  document.addEventListener('keydown', event => {
+    if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      const tag = document.activeElement?.tagName;
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !helpDialog.open && !invoiceDialog.open) {
+        event.preventDefault();
+        helpDialog.showModal();
+      }
+    }
+  });
+}
+
+function initErrorBoundary() {
+  const showFatal = err => {
+    const banner = el('fatalError');
+    if (banner) {
+      el('fatalMsg').textContent = (err && err.message) ? String(err.message).slice(0, 140) : 'Unexpected error.';
+      banner.hidden = false;
+    }
+  };
+  window.addEventListener('error', e => showFatal(e.error || new Error(e.message)));
+  window.addEventListener('unhandledrejection', e => showFatal(e.reason));
+}
+
+function init() {
+  initErrorBoundary();
+  renderVersionLine();
+  language.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+  applySavedState();
+  wireEvents();
+  translate();
+}
+
+init();
+</script>
+</body>
+</html>
