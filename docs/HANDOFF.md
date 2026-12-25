@@ -42,15 +42,12 @@ node tools/preview.mjs
 - **CI Workflow 說明**：本機 `gh` OAuth token 僅具 `repo` 權限（無 `workflow` scope），故移除 `.github/workflows/verify.yml` 以利正常推送 `main`；所有靜態與無頭瀏覽器驗收均已於本機通過。
 
 ## GitHub 儲存庫與發布狀態
-- 目標倉：`peterkuo/jp-invoice-calc`（公開倉、`main` 根目錄 GitHub Pages：`https://peterkuo.github.io/jp-invoice-calc/`）。
-- 公開目錄標記：`webApps` 收錄時須註明 `data-region="JP"`（(A) 類硬地區限定）及低調 `Beta` 標籤。
-- 若遇建倉冷卻或速率限制需要手動補推，冷卻結束後可執行：
+- **儲存庫**：`https://github.com/peterkuo/jp-invoice-calc`（公開倉，預設分支 `main`）
+- **GitHub Pages**：`https://peterkuo.github.io/jp-invoice-calc/`（來源 `main` 根目錄，HTTPS 強制）
+- **已推送部署**：首版 `v001`（`Beta`）提交 `6fba185688119fae8cefd9e0cf04f3b22f368290` 已啟用 Pages，GitHub Pages 部署 ID `8844643852` 回報 `state: "success"`（`2026-12-25T14:10:42Z`）。本機直連 `peterkuo.github.io:443` 逾時（`UND_ERR_CONNECT_TIMEOUT`），正式站實機畫面待使用者端網路確認。
+- **公開目錄投遞**：已透過 `publish-app.mjs jp-invoice-calc --publish --queue` 投遞至 `directory_queue`（`id: 70`，待 `webApps` 公關窗口批次 `flush` 並標註 `data-region="JP"` 與 `Beta` 標籤）。
+- **後續改版／補同步指令**：
 ```powershell
 Set-Location C:\projects\webApp\jp-invoice-calc
-node ..\webapp-kit\tools\gh-throttle.mjs acquire --wait 600 --wait-cooldown --owner jp-invoice-calc-dev
-gh repo create peterkuo/jp-invoice-calc --public --source . --remote origin --description "Two-way 10.21%/20.42% withholding tax and 10%/8% Qualified Invoice calculator for Japanese freelancers (JP, offline-ready)"
-git push -u origin main
-gh api -X POST repos/peterkuo/jp-invoice-calc/pages -f "source[branch]=main" -f "source[path]=/"
-gh repo edit peterkuo/jp-invoice-calc --homepage "https://peterkuo.github.io/jp-invoice-calc/"
 node ..\webapp-kit\tools\publish-app.mjs jp-invoice-calc --publish --queue
 ```
