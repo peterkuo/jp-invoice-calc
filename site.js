@@ -1,9 +1,10 @@
 'use strict';
 
-// Only allow automatic reload when the user has cleared the amount field and is inspecting Help.
+// Allow automatic reload when the amount is empty or still the unmodified initial example.
 function canApplyUpdate() {
   const amt = document.getElementById('amount');
-  return !amt || !amt.value;
+  if (!amt || !amt.value) return true;
+  return amt.dataset?.defaultValue === '1';
 }
 
 const installedMode = navigator.standalone === true ||

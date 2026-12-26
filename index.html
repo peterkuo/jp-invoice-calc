@@ -69,10 +69,8 @@
 
       <div class="presets" role="group" aria-labelledby="presetGroupLabel">
         <span id="presetGroupLabel" class="sr-only" data-text="presetLabel">Quick amounts</span>
-        <button type="button" class="preset-btn" data-amount="10000" dir="ltr">¥10,000</button>
         <button type="button" class="preset-btn" data-amount="50000" dir="ltr">¥50,000</button>
         <button type="button" class="preset-btn" data-amount="100000" dir="ltr">¥100,000</button>
-        <button type="button" class="preset-btn" data-amount="300000" dir="ltr">¥300,000</button>
         <button type="button" class="preset-btn" data-amount="1200000" dir="ltr">¥1,200,000</button>
       </div>
 
@@ -86,15 +84,6 @@
           </div>
         </div>
 
-        <div class="rule-group" id="roundingGroup">
-          <span class="rule-title" data-text="roundingLabel">Tax Rounding</span>
-          <div class="pill-row">
-            <button id="roundFloor" type="button" class="pill-btn" data-round="floor" data-text="roundFloor" aria-pressed="true">Floor</button>
-            <button id="roundRound" type="button" class="pill-btn" data-round="round" data-text="roundRound" aria-pressed="false">Round Half-Up</button>
-            <button id="roundCeil" type="button" class="pill-btn" data-round="ceil" data-text="roundCeil" aria-pressed="false">Ceil</button>
-          </div>
-        </div>
-
         <div class="rule-group">
           <span class="rule-title" data-text="whLabel">Withholding Tax (源泉徴収)</span>
           <div class="pill-row">
@@ -102,15 +91,29 @@
             <button id="whOff" type="button" class="pill-btn" data-wh="0" data-text="whOff" aria-pressed="false">None (0%)</button>
           </div>
         </div>
+      </div>
 
-        <div class="rule-group" id="whBasisGroup">
-          <span class="rule-title" data-text="whBasisLabel">Withholding Base</span>
-          <div class="pill-row">
-            <button id="whBasisBase" type="button" class="pill-btn" data-basis="base" data-text="whBasisBase" aria-pressed="true">Excl. Tax (Standard)</button>
-            <button id="whBasisGross" type="button" class="pill-btn" data-basis="gross" data-text="whBasisGross" aria-pressed="false">Incl. Tax (Lump sum)</button>
+      <details id="advancedRules" class="advanced-rules">
+        <summary id="advancedSummary" class="advanced-summary"></summary>
+        <div class="advanced-body">
+          <div class="rule-group" id="roundingGroup">
+            <span class="rule-title" data-text="roundingLabel">Tax Rounding</span>
+            <div class="pill-row">
+              <button id="roundFloor" type="button" class="pill-btn" data-round="floor" data-text="roundFloor" aria-pressed="true">Floor</button>
+              <button id="roundRound" type="button" class="pill-btn" data-round="round" data-text="roundRound" aria-pressed="false">Round Half-Up</button>
+              <button id="roundCeil" type="button" class="pill-btn" data-round="ceil" data-text="roundCeil" aria-pressed="false">Ceil</button>
+            </div>
+          </div>
+
+          <div class="rule-group" id="whBasisGroup">
+            <span class="rule-title" data-text="whBasisLabel">Withholding Base</span>
+            <div class="pill-row">
+              <button id="whBasisBase" type="button" class="pill-btn" data-basis="base" data-text="whBasisBase" aria-pressed="true">Excl. Tax (Standard)</button>
+              <button id="whBasisGross" type="button" class="pill-btn" data-basis="gross" data-text="whBasisGross" aria-pressed="false">Incl. Tax (Combined)</button>
+            </div>
           </div>
         </div>
-      </div>
+      </details>
     </section>
 
     <section class="card result-card" aria-labelledby="resultHeading">
@@ -140,30 +143,34 @@
 
       <p id="diffNote" class="diff-note" role="status" hidden></p>
 
-      <div class="actions">
-        <button id="copyBtn" type="button" class="action-btn primary">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copyResult">Copy Summary</span>
-        </button>
-        <button id="invoiceBtn" type="button" class="action-btn">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-          <span data-text="openInvoice">Simple Invoice / Print</span>
-        </button>
-        <button id="shareBtn" type="button" class="action-btn">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
-          <span data-text="shareCalc">Share Link</span>
-        </button>
-        <button id="resetBtn" type="button" class="action-btn quiet">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-          <span data-text="clear">Reset</span>
-        </button>
+      <div class="actions-bar">
+        <div class="actions">
+          <button id="copyBtn" type="button" class="action-btn primary">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-text="copyResult">Copy Summary</span>
+          </button>
+          <button id="invoiceBtn" type="button" class="action-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span data-text="openInvoice">Simple Invoice / Print</span>
+          </button>
+          <button id="shareBtn" type="button" class="action-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+            <span data-text="shareCalc">Share Link</span>
+          </button>
+        </div>
+        <div class="reset-row">
+          <button id="resetBtn" type="button" class="reset-link">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span data-text="clear">Reset</span>
+          </button>
+        </div>
       </div>
 
       <p class="disclaimer" data-text="disclaimer"></p>
     </section>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" popover="manual" hidden></div>
 
   <dialog id="helpDialog" aria-labelledby="guide">
     <form method="dialog" class="dialog-head">

@@ -286,31 +286,73 @@ button:active { filter: brightness(0.92); }
 }
 
 .presets {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
 
 .preset-btn {
-  min-height: 38px;
-  padding: 5px 10px;
-  font-size: 0.85rem;
+  min-height: var(--tap-min);
+  padding: 6px 8px;
+  font-size: 0.86rem;
   font-variant-numeric: tabular-nums;
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 9px;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .rules-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px 12px;
   padding-top: 4px;
   border-top: 1px solid var(--line);
 }
 
 @media (max-width: 600px) {
   .rules-grid { grid-template-columns: 1fr; }
+}
+
+.advanced-rules {
+  border-top: 1px solid var(--line);
+  padding-top: 2px;
+}
+.advanced-rules[hidden] { display: none; }
+
+.advanced-summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap-min);
+  padding: 6px 4px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+.advanced-summary::-webkit-details-marker { display: none; }
+.advanced-summary::before {
+  content: "▸";
+  font-size: 0.9rem;
+  color: var(--accent);
+  transition: transform 0.14s ease;
+}
+.advanced-rules[open] .advanced-summary::before {
+  transform: rotate(90deg);
+}
+
+.advanced-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  padding-top: 6px;
+}
+@media (max-width: 600px) {
+  .advanced-body { grid-template-columns: 1fr; }
 }
 
 .rule-group {
@@ -334,7 +376,7 @@ button:active { filter: brightness(0.92); }
 
 .pill-btn {
   min-height: 44px;
-  padding: 6px 11px;
+  padding: 6px 10px;
   font-size: 0.85rem;
   background: var(--bg);
   border: 1px solid var(--line);
@@ -344,10 +386,10 @@ button:active { filter: brightness(0.92); }
 }
 
 .pill-btn[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: #edf2ee;
+  color: var(--accent);
   border-color: var(--accent);
-  font-weight: 600;
+  font-weight: 650;
 }
 
 .breakdown {
@@ -426,14 +468,54 @@ button:active { filter: brightness(0.92); }
 }
 .diff-note[hidden] { display: none; }
 
+.actions-bar {
+  display: grid;
+  gap: 6px;
+}
+
 .actions {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 600px) {
   .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .actions .action-btn.primary { grid-column: 1 / -1; }
+}
+
+.reset-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.reset-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: var(--tap-min);
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+.reset-link:hover {
+  background: var(--bg);
+  border-color: var(--line);
+}
+.reset-link svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
 }
 
 .action-btn {
@@ -467,6 +549,9 @@ button:active { filter: brightness(0.92); }
 
 .toast {
   position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
   left: 50%;
   bottom: max(20px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
@@ -477,11 +562,32 @@ button:active { filter: brightness(0.92); }
   font-size: 0.88rem;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
   z-index: 50;
-  pointer-events: none;
   max-width: min(92vw, 28rem);
   text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 .toast[hidden] { display: none; }
+.toast-undo {
+  min-width: auto;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--surface);
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+
+@media (max-width: 600px) {
+  .card { gap: 10px; padding: 12px; }
+  .amount-box { min-height: 52px; }
+  .bd-row { padding: 7px 4px; }
+  .bd-net { padding: 10px 12px; }
+}
 
 dialog {
   color: inherit;
@@ -800,10 +906,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
       <div class="presets" role="group" aria-labelledby="presetGroupLabel">
         <span id="presetGroupLabel" class="sr-only" data-text="presetLabel">Quick amounts</span>
-        <button type="button" class="preset-btn" data-amount="10000" dir="ltr">¥10,000</button>
         <button type="button" class="preset-btn" data-amount="50000" dir="ltr">¥50,000</button>
         <button type="button" class="preset-btn" data-amount="100000" dir="ltr">¥100,000</button>
-        <button type="button" class="preset-btn" data-amount="300000" dir="ltr">¥300,000</button>
         <button type="button" class="preset-btn" data-amount="1200000" dir="ltr">¥1,200,000</button>
       </div>
 
@@ -817,15 +921,6 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
           </div>
         </div>
 
-        <div class="rule-group" id="roundingGroup">
-          <span class="rule-title" data-text="roundingLabel">Tax Rounding</span>
-          <div class="pill-row">
-            <button id="roundFloor" type="button" class="pill-btn" data-round="floor" data-text="roundFloor" aria-pressed="true">Floor</button>
-            <button id="roundRound" type="button" class="pill-btn" data-round="round" data-text="roundRound" aria-pressed="false">Round Half-Up</button>
-            <button id="roundCeil" type="button" class="pill-btn" data-round="ceil" data-text="roundCeil" aria-pressed="false">Ceil</button>
-          </div>
-        </div>
-
         <div class="rule-group">
           <span class="rule-title" data-text="whLabel">Withholding Tax (源泉徴収)</span>
           <div class="pill-row">
@@ -833,15 +928,29 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
             <button id="whOff" type="button" class="pill-btn" data-wh="0" data-text="whOff" aria-pressed="false">None (0%)</button>
           </div>
         </div>
+      </div>
 
-        <div class="rule-group" id="whBasisGroup">
-          <span class="rule-title" data-text="whBasisLabel">Withholding Base</span>
-          <div class="pill-row">
-            <button id="whBasisBase" type="button" class="pill-btn" data-basis="base" data-text="whBasisBase" aria-pressed="true">Excl. Tax (Standard)</button>
-            <button id="whBasisGross" type="button" class="pill-btn" data-basis="gross" data-text="whBasisGross" aria-pressed="false">Incl. Tax (Lump sum)</button>
+      <details id="advancedRules" class="advanced-rules">
+        <summary id="advancedSummary" class="advanced-summary"></summary>
+        <div class="advanced-body">
+          <div class="rule-group" id="roundingGroup">
+            <span class="rule-title" data-text="roundingLabel">Tax Rounding</span>
+            <div class="pill-row">
+              <button id="roundFloor" type="button" class="pill-btn" data-round="floor" data-text="roundFloor" aria-pressed="true">Floor</button>
+              <button id="roundRound" type="button" class="pill-btn" data-round="round" data-text="roundRound" aria-pressed="false">Round Half-Up</button>
+              <button id="roundCeil" type="button" class="pill-btn" data-round="ceil" data-text="roundCeil" aria-pressed="false">Ceil</button>
+            </div>
+          </div>
+
+          <div class="rule-group" id="whBasisGroup">
+            <span class="rule-title" data-text="whBasisLabel">Withholding Base</span>
+            <div class="pill-row">
+              <button id="whBasisBase" type="button" class="pill-btn" data-basis="base" data-text="whBasisBase" aria-pressed="true">Excl. Tax (Standard)</button>
+              <button id="whBasisGross" type="button" class="pill-btn" data-basis="gross" data-text="whBasisGross" aria-pressed="false">Incl. Tax (Combined)</button>
+            </div>
           </div>
         </div>
-      </div>
+      </details>
     </section>
 
     <section class="card result-card" aria-labelledby="resultHeading">
@@ -871,30 +980,34 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
       <p id="diffNote" class="diff-note" role="status" hidden></p>
 
-      <div class="actions">
-        <button id="copyBtn" type="button" class="action-btn primary">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copyResult">Copy Summary</span>
-        </button>
-        <button id="invoiceBtn" type="button" class="action-btn">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-          <span data-text="openInvoice">Simple Invoice / Print</span>
-        </button>
-        <button id="shareBtn" type="button" class="action-btn">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
-          <span data-text="shareCalc">Share Link</span>
-        </button>
-        <button id="resetBtn" type="button" class="action-btn quiet">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-          <span data-text="clear">Reset</span>
-        </button>
+      <div class="actions-bar">
+        <div class="actions">
+          <button id="copyBtn" type="button" class="action-btn primary">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-text="copyResult">Copy Summary</span>
+          </button>
+          <button id="invoiceBtn" type="button" class="action-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span data-text="openInvoice">Simple Invoice / Print</span>
+          </button>
+          <button id="shareBtn" type="button" class="action-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+            <span data-text="shareCalc">Share Link</span>
+          </button>
+        </div>
+        <div class="reset-row">
+          <button id="resetBtn" type="button" class="reset-link">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span data-text="clear">Reset</span>
+          </button>
+        </div>
       </div>
 
       <p class="disclaimer" data-text="disclaimer"></p>
     </section>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" popover="manual" hidden></div>
 
   <dialog id="helpDialog" aria-labelledby="guide">
     <form method="dialog" class="dialog-head">
@@ -998,7 +1111,7 @@ SOFTWARE.</pre></details>
 
   <section id="printArea" class="print-sheet" aria-hidden="true"></section>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1039,6 +1152,11 @@ const messages = {
     "whBasisLabel": "源泉徴収の計算対象",
     "whBasisBase": "税抜額から（原則）",
     "whBasisGross": "税込額から",
+    "advancedPrefix": "詳細設定",
+    "advancedRoundTag": "端数",
+    "advancedBasisTag": "源泉",
+    "advancedBasisBaseShort": "税抜基準",
+    "advancedBasisGrossShort": "税込基準",
     "resultTitle": "試算結果",
     "resBase": "報酬本体（税抜）",
     "resTax": "消費税",
@@ -1058,6 +1176,12 @@ const messages = {
     "copiedToast": "クリップボードにコピーしました",
     "sharedToast": "共有リンクをコピーしました",
     "copyFailToast": "コピーできませんでした",
+    "resetToast": "入力と設定をリセットしました",
+    "invClearedToast": "請求書情報をクリアしました",
+    "undo": "元に戻す",
+    "invZeroAmountToast": "金額を入力してから印刷してください",
+    "invTExemptWarn": "※ 0%（対象外）のため印刷時に登録番号は省略されます",
+    "printWhGrossTag": "税込基準",
     "invDialogTitle": "簡易請求書（A4印刷・PDF保存）",
     "invDate": "請求日",
     "invDueDate": "お支払期限（任意）",
@@ -1135,7 +1259,7 @@ const messages = {
     "close": "Close",
     "modeGroupLabel": "Calculation direction",
     "modeBase": "From Base Fee",
-    "modeGross": "From Gross",
+    "modeGross": "From Invoice Total",
     "modeNet": "From Net (Reverse)",
     "amountLabel": "Amount (JPY)",
     "amountHintBase": "Enter base fee excluding tax",
@@ -1156,7 +1280,12 @@ const messages = {
     "whOff": "None (0%)",
     "whBasisLabel": "Withholding Base",
     "whBasisBase": "Excl. Tax (Standard)",
-    "whBasisGross": "Incl. Tax (Lump sum)",
+    "whBasisGross": "Incl. Tax (Combined)",
+    "advancedPrefix": "Advanced",
+    "advancedRoundTag": "Rounding",
+    "advancedBasisTag": "Withholding",
+    "advancedBasisBaseShort": "Excl. Tax",
+    "advancedBasisGrossShort": "Incl. Tax",
     "resultTitle": "Calculation Breakdown",
     "resBase": "Base Fee (Excl. Tax)",
     "resTax": "Consumption Tax",
@@ -1176,6 +1305,12 @@ const messages = {
     "copiedToast": "Copied breakdown to clipboard",
     "sharedToast": "Copied share link to clipboard",
     "copyFailToast": "Could not copy automatically",
+    "resetToast": "Calculator reset",
+    "invClearedToast": "Invoice fields cleared",
+    "undo": "Undo",
+    "invZeroAmountToast": "Enter an amount before printing",
+    "invTExemptWarn": "Omitted on print while tax rate is 0% (Exempt)",
+    "printWhGrossTag": "Incl. Tax Base",
     "invDialogTitle": "Simple Invoice (A4 Print / PDF)",
     "invDate": "Issue Date",
     "invDueDate": "Due Date (Optional)",
@@ -1473,6 +1608,9 @@ const invoiceData = {
 
 let toastTimer = null;
 let lastResult = null;
+let userEditedAmount = false;
+let lastResetSnapshot = null;
+let lastClearedInvoice = null;
 
 function safeGet(key) {
   try {
@@ -1538,13 +1676,42 @@ function renderRichParagraph(node, text) {
   }
 }
 
-function showToast(msg) {
+function hideToast() {
   const toast = el('toast');
   if (!toast) return;
-  toast.textContent = msg;
-  toast.hidden = false;
+  if (typeof toast.hidePopover === 'function') {
+    try { toast.hidePopover(); } catch {}
+  }
+  toast.hidden = true;
+  toast.replaceChildren();
+}
+
+function showToast(msg, opts) {
+  const toast = el('toast');
+  if (!toast) return;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toast.hidden = true; }, 1800);
+  toast.replaceChildren();
+  const textSpan = document.createElement('span');
+  textSpan.textContent = msg;
+  toast.append(textSpan);
+  const hasUndo = opts && typeof opts.onUndo === 'function';
+  if (hasUndo) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-undo';
+    btn.textContent = opts.undoLabel || 'Undo';
+    btn.onclick = () => {
+      clearTimeout(toastTimer);
+      hideToast();
+      opts.onUndo();
+    };
+    toast.append(btn);
+  }
+  toast.hidden = false;
+  if (typeof toast.showPopover === 'function') {
+    try { toast.showPopover(); } catch {}
+  }
+  toastTimer = setTimeout(hideToast, hasUndo ? 5000 : 1800);
 }
 
 function applySavedState() {
@@ -1553,6 +1720,7 @@ function applySavedState() {
     if (['base', 'gross', 'net'].includes(saved.mode)) state.mode = saved.mode;
     if (Number.isFinite(Number(saved.amount)) && Number(saved.amount) >= 0) {
       state.amount = Math.min(MAX_YEN, Math.floor(Number(saved.amount)));
+      userEditedAmount = true;
     }
     if ([0, 8, 10].includes(Number(saved.taxRate))) state.taxRate = Number(saved.taxRate);
     if (['floor', 'round', 'ceil'].includes(saved.rounding)) state.rounding = saved.rounding;
@@ -1566,7 +1734,10 @@ function applySavedState() {
     const hm = hashParams.get('mode');
     if (['base', 'gross', 'net'].includes(hm)) state.mode = hm;
     const ha = hashParams.get('amount');
-    if (ha !== null && /^\d{1,12}$/.test(ha)) state.amount = Math.min(MAX_YEN, Number(ha));
+    if (ha !== null && /^\d{1,12}$/.test(ha)) {
+      state.amount = Math.min(MAX_YEN, Number(ha));
+      userEditedAmount = true;
+    }
     const ht = hashParams.get('tax');
     if (ht !== null && [0, 8, 10].includes(Number(ht))) state.taxRate = Number(ht);
     const hr = hashParams.get('round');
@@ -1612,8 +1783,21 @@ function syncControlsUI() {
     btn.setAttribute('aria-pressed', String(btn.dataset.basis === state.whBasis));
   }
 
-  el('roundingGroup').hidden = state.taxRate === 0;
-  el('whBasisGroup').hidden = !state.withholding || state.taxRate === 0;
+  const hideRounding = state.taxRate === 0;
+  const hideWhBasis = !state.withholding || state.taxRate === 0;
+  el('roundingGroup').hidden = hideRounding;
+  el('whBasisGroup').hidden = hideWhBasis;
+  const advRules = el('advancedRules');
+  if (advRules) {
+    advRules.hidden = hideRounding && hideWhBasis;
+    const roundLabel = state.rounding === 'round' ? t.roundRound : state.rounding === 'ceil' ? t.roundCeil : t.roundFloor;
+    const basisLabel = state.whBasis === 'gross' ? t.advancedBasisGrossShort : t.advancedBasisBaseShort;
+    const parts = [];
+    if (!hideRounding) parts.push(`${t.advancedRoundTag} ${roundLabel}`);
+    if (!hideWhBasis) parts.push(`${t.advancedBasisTag} ${basisLabel}`);
+    const sep = currentLang() === 'ja' ? '：' : ': ';
+    el('advancedSummary').textContent = `${t.advancedPrefix}${sep}${parts.join(' · ')}`;
+  }
 
   const hintKey = state.mode === 'gross' ? 'amountHintGross' : state.mode === 'net' ? 'amountHintNet' : 'amountHintBase';
   el('amountHint').dataset.text = hintKey;
@@ -1624,6 +1808,7 @@ function syncControlsUI() {
   if (document.activeElement !== amountInput) {
     amountInput.value = expectedText;
   }
+  amountInput.dataset.defaultValue = userEditedAmount ? '0' : '1';
   el('clearAmount').hidden = !amountInput.value;
 }
 
@@ -1644,7 +1829,9 @@ function renderCalculation() {
   if (!state.withholding) {
     el('outWhMeta').textContent = t.resWhNoteNone;
   } else {
-    const tierNote = res.whSubject > WH_THRESHOLD ? t.resWhNoteHigh : t.resWhNoteLow;
+    const tierNote = res.tier2 > 0
+      ? `10.21% ${fmtYen(res.tier1)} ＋ 20.42% ${fmtYen(res.tier2)}`
+      : t.resWhNoteLow;
     el('outWhMeta').textContent = state.whBasis === 'gross' && state.taxRate > 0
       ? `${tierNote} (${t.resWhGrossNote})`
       : tierNote;
@@ -1694,10 +1881,12 @@ function renderPrintSheet(res) {
   const clientName = invoiceData.client.trim() || (currentLang() === 'ja' ? '＿＿＿＿＿＿＿＿＿＿ 御中' : 'Client Name');
   parties.append(makeEl('div', 'p-client', clientName));
   const fromBox = makeEl('div', 'p-from');
-  const fromText = invoiceData.from.trim() || t.printFromLabel;
-  fromBox.append(makeEl('div', '', fromText));
+  const fromText = invoiceData.from.trim();
+  if (fromText) {
+    fromBox.append(makeEl('div', '', fromText));
+  }
   const tCheck = validateTNumber(invoiceData.tNumber);
-  if (!tCheck.empty) {
+  if (!tCheck.empty && state.taxRate > 0) {
     fromBox.append(makeEl('div', '', `${t.printTLabel}: ${tCheck.normalized}`));
   }
   parties.append(fromBox);
@@ -1728,7 +1917,10 @@ function renderPrintSheet(res) {
   addRow(t.resTax, `${state.taxRate}%`, fmtYen(res.tax));
   addRow(t.resGross, '—', fmtYen(res.gross));
   if (state.withholding) {
-    addRow(t.resWh, res.whSubject > WH_THRESHOLD ? '10.21%/20.42%' : '10.21%', fmtNegYen(res.withholding));
+    const whLabel = state.whBasis === 'gross' && state.taxRate > 0
+      ? `${t.resWh} (${t.printWhGrossTag})`
+      : t.resWh;
+    addRow(whLabel, res.whSubject > WH_THRESHOLD ? '10.21%/20.42%' : '10.21%', fmtNegYen(res.withholding));
     addRow(t.resNet, '—', fmtYen(res.net));
   }
   table.append(thead, tbody);
@@ -1805,12 +1997,15 @@ function updateTNumberFeedback() {
   statusEl.className = 'field-hint';
   if (check.empty) {
     statusEl.textContent = '';
-  } else if (check.valid) {
-    statusEl.classList.add('ok');
-    statusEl.textContent = t.invTValid;
-  } else {
+  } else if (!check.valid) {
     statusEl.classList.add('bad');
     statusEl.textContent = t.invTInvalid;
+  } else if (state.taxRate === 0) {
+    statusEl.classList.add('bad');
+    statusEl.textContent = t.invTExemptWarn;
+  } else {
+    statusEl.classList.add('ok');
+    statusEl.textContent = t.invTValid;
   }
 }
 
@@ -1913,6 +2108,8 @@ function wireEvents() {
   amountInput.oninput = () => {
     const digits = amountInput.value.replace(/[^\d]/g, '');
     state.amount = digits ? Math.min(MAX_YEN, Number(digits)) : 0;
+    userEditedAmount = state.amount > 0;
+    amountInput.dataset.defaultValue = userEditedAmount ? '0' : '1';
     el('clearAmount').hidden = !digits;
     persistState();
     renderCalculation();
@@ -1927,7 +2124,9 @@ function wireEvents() {
 
   el('clearAmount').onclick = () => {
     state.amount = 0;
+    userEditedAmount = false;
     amountInput.value = '';
+    amountInput.dataset.defaultValue = '1';
     el('clearAmount').hidden = true;
     persistState();
     renderCalculation();
@@ -1937,7 +2136,9 @@ function wireEvents() {
   for (const btn of document.querySelectorAll('.preset-btn')) {
     btn.onclick = () => {
       state.amount = Number(btn.dataset.amount) || 0;
+      userEditedAmount = true;
       amountInput.value = state.amount.toLocaleString('en-US');
+      amountInput.dataset.defaultValue = '0';
       el('clearAmount').hidden = false;
       persistState();
       renderCalculation();
@@ -1949,6 +2150,7 @@ function wireEvents() {
       state.taxRate = Number(btn.dataset.tax);
       persistState();
       syncControlsUI();
+      updateTNumberFeedback();
       renderCalculation();
     };
   }
@@ -2000,22 +2202,45 @@ function wireEvents() {
   };
 
   el('resetBtn').onclick = () => {
+    const t = messages[currentLang()];
+    lastResetSnapshot = {
+      state: { ...state },
+      userEditedAmount,
+      hash: location.hash
+    };
     state.mode = 'base';
     state.amount = 0;
     state.taxRate = 10;
     state.rounding = 'floor';
     state.withholding = true;
     state.whBasis = 'base';
+    userEditedAmount = false;
     amountInput.value = '';
     if (location.hash && location.protocol !== 'file:') {
       history.replaceState(null, '', location.pathname + location.search);
     }
     persistState();
     syncControlsUI();
+    updateTNumberFeedback();
     renderCalculation();
+    showToast(t.resetToast, {
+      undoLabel: t.undo,
+      onUndo: () => {
+        if (!lastResetSnapshot) return;
+        Object.assign(state, lastResetSnapshot.state);
+        userEditedAmount = lastResetSnapshot.userEditedAmount;
+        if (lastResetSnapshot.hash && location.protocol !== 'file:') {
+          history.replaceState(null, '', location.pathname + location.search + lastResetSnapshot.hash);
+        }
+        lastResetSnapshot = null;
+        persistState();
+        syncControlsUI();
+        updateTNumberFeedback();
+        renderCalculation();
+      }
+    });
   };
 
-  el('openInvoice'); // keep ref clear
   el('invoiceBtn').onclick = () => {
     el('invDate').value = invoiceData.date || todayISO();
     el('invDueDate').value = invoiceData.dueDate;
@@ -2048,11 +2273,18 @@ function wireEvents() {
   bindInv('invBank', 'bank');
 
   el('invPrint').onclick = () => {
+    if (state.amount <= 0) {
+      const t = messages[currentLang()];
+      showToast(t.invZeroAmountToast);
+      return;
+    }
     renderPrintSheet(lastResult || calculate(state.mode, state.amount, state));
     window.print();
   };
 
   el('invClear').onclick = () => {
+    const t = messages[currentLang()];
+    lastClearedInvoice = { ...invoiceData };
     for (const k of Object.keys(invoiceData)) invoiceData[k] = '';
     invoiceData.date = todayISO();
     el('invDate').value = invoiceData.date;
@@ -2066,6 +2298,25 @@ function wireEvents() {
     persistInvoice();
     updateTNumberFeedback();
     renderPrintSheet(lastResult || calculate(state.mode, state.amount, state));
+    showToast(t.invClearedToast, {
+      undoLabel: t.undo,
+      onUndo: () => {
+        if (!lastClearedInvoice) return;
+        Object.assign(invoiceData, lastClearedInvoice);
+        lastClearedInvoice = null;
+        el('invDate').value = invoiceData.date || todayISO();
+        el('invDueDate').value = invoiceData.dueDate;
+        el('invNo').value = invoiceData.no;
+        el('invClient').value = invoiceData.client;
+        el('invSubject').value = invoiceData.subject;
+        el('invFrom').value = invoiceData.from;
+        el('invTNumber').value = invoiceData.tNumber;
+        el('invBank').value = invoiceData.bank;
+        persistInvoice();
+        updateTNumberFeedback();
+        renderPrintSheet(lastResult || calculate(state.mode, state.amount, state));
+      }
+    });
   };
 
   document.addEventListener('keydown', event => {

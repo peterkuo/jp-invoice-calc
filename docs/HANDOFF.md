@@ -6,7 +6,7 @@
 - **主要裝置**：全裝置支援（行動優先單手直握大按鍵＋桌機滑鼠／鍵盤），100% 本機執行、零外部 CDN、支援 `offline.html` 離線單檔與 A4 列印／PDF 輸出。
 
 ## 使用者已確認的偏好、專案例外及原因
-- **首版標記**：`v001 · Beta`（`version.js` 維持 `v001`，頁首低調顯示 `v001 · Beta by TaiOne`）。轉正移除 `Beta` 前須通過 `webapp-kit/docs/PERSONA-QA.md` 5 角色黑盒假人驗貨。
+- **目前版號狀態**：`v002 · Beta`（`version.js` 為 `v002`，頁首低調顯示 `v002 · Beta by TaiOne`）。轉正移除 `Beta` 前須通過 `webapp-kit/docs/PERSONA-QA.md` 5 角色黑盒假人驗貨。
 - **法規免責聲明**：結果卡片下方與「？」說明頁清楚標示「僅供本機試算參考，非正式稅務／法律意見」，註明依據日本國稅廳（国税庁）源泉徴収 10.21%／20.42% 與適格請求書等保存方式 10%／8% 端數處理規定。
 - **R053 分享配置**：屬帶參數計算器，主頁直接配置「計算リンク共有（Share Link）」按鈕（僅編碼金額與稅率／端數／源泉選項至 `#hash`，絕不夾帶宛名、T 番号或口座情報）。
 - **專案例外**：
@@ -33,11 +33,14 @@ node tools/preview.mjs
 ```
 
 ## 已測項目與結果、實機待測項目
-- `node tools/prepare-preview.mjs`：PASS（`Preview v001`）。
-- `node --test tools/verify.mjs`：20/20 PASS（含 10.21%/20.42% 邊界、10%/8% 三種端數、雙向逆算一致性、T 番号格式、離線單檔、SW 快取隔離、GoatCounter 隱私隔離、18 語公開名稱）。
+- **v002 評審團修繕摘要（2026-12-26，依 `docs/REVIEW.md`）**：
+  - **Top 1 手機首屏與視覺主次**：`.presets` 精簡為單排 3 顆（`¥50,000`、`¥100,000`、`¥1,200,000`，全達 44px 熱區）；`#roundingGroup` 與 `#whBasisGroup` 收進預設收合之 `<details id="advancedRules">` 並於摘要列動態顯示目前設定；`.pill-btn[aria-pressed="true"]` 改為淺鼠尾草綠底（`#edf2ee`）配深綠框字以突顯主按鈕；優化英文標籤（`From Invoice Total`、`Incl. Tax (Combined)`）。
+  - **Top 2 更新鎖死與列印邊界修正**：`app.js` 區分初始範例值與使用者手動編輯（`dataset.defaultValue`），`site.js` 的 `canApplyUpdate()` 在未編輯初始範例金額時允許安裝版更新自動重整；`renderPrintSheet()` 空白寄件人不再誤印欄位標題、金額為 `¥0` 按列印改以 Top Layer Toast（`popover="manual"`）提醒、`0%` 免稅時隱藏列印 T 番号並提示、税込基準時於列印表格標註 `(税込基準)` / `(Incl. Tax Base)`。
+  - **Top 3 防誤觸 Undo 與雙段源泉明細**：`#outWhMeta` 於超過百萬円時直接顯示 `calc.js` 算出之 `tier1`/`tier2` 拆解金額；`#resetBtn` 獨立置於次要列並與 `#invClear` 皆補上 Top Layer Undo 復原 Toast；移除孤兒死碼 `el('openInvoice');`。
+- `node tools/prepare-preview.mjs`：PASS（`Preview v002`，已重建 `offline.html`）。
+- `node --test tools/verify.mjs`：20/20 PASS（含 `canApplyUpdate()` 空白／初始範例／使用者編輯三情境驗證、10.21%/20.42% 邊界、雙向逆算一致性、T 番号格式、離線單檔、SW 快取隔離、GoatCounter 隱私隔離、18 語公開名稱）。
 - `node ../webapp-kit/tools/stability-lint.mjs jp-invoice-calc`：PASS（0 error, 0 warn）。
 - `node ../webapp-kit/tools/stability-smoke.mjs jp-invoice-calc`：PASS（5/5 gates：clean-load、corrupt-storage、desktop/mobile-portrait/mobile-landscape 0 overflow、offline-mode、rapid-clicks）。
-- Headless Edge E2E 補充驗證：PASS（`ja` 手取り逆算 ¥100,000 → 税抜 ¥100,210、>100萬円 20.42% 級距 ¥1,200,000 → 源泉 ¥142,940、T1234567890123 驗證與印刷頁輸出、`en` URL hash 還原、`390x844` 無水平溢位、`file://offline.html` 互動零錯誤）。
 - **待實機項目**：iPhone / iPad Safari 與 Android Chrome 實機「加入主畫面」、A4 實際列印／PDF 匯出與線上正式站確認。
 - **CI Workflow 說明**：本機 `gh` OAuth token 僅具 `repo` 權限（無 `workflow` scope），故移除 `.github/workflows/verify.yml` 以利正常推送 `main`；所有靜態與無頭瀏覽器驗收均已於本機通過。
 

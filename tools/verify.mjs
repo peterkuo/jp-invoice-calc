@@ -234,14 +234,18 @@ test('opening and worker replacement keep the installed release until a manual r
 });
 
 test('only a click checks for updates and work in progress prevents a reload', async () => {
-  for (const busy of [false, true]) {
+  for (const scenario of [
+    { name: 'empty', amount: { value: '' }, expectReload: 1 },
+    { name: 'default-example', amount: { value: '100,000', dataset: { defaultValue: '1' } }, expectReload: 1 },
+    { name: 'user-edited', amount: { value: '100000' }, expectReload: 0 }
+  ]) {
     let checks = 0, reloads = 0;
     const hint = { dataset: { text: 'browserUpdates' } };
     const elements = {
       update: {},
       updateStatus: { dataset: {} },
       language: { addEventListener() {} },
-      amount: { value: busy ? '100000' : '' },
+      amount: scenario.amount,
       helpDialog: { open: true }
     };
     const document = {
@@ -271,7 +275,7 @@ test('only a click checks for updates and work in progress prevents a reload', a
     assert.equal(checks, 0);
     await elements.update.onclick();
     assert.equal(checks, 1);
-    assert.equal(reloads, busy ? 0 : 1);
+    assert.equal(reloads, scenario.expectReload, scenario.name);
     assert.equal(elements.updateStatus.textContent, messages.en.updated);
   }
 });

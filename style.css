@@ -272,31 +272,73 @@ button:active { filter: brightness(0.92); }
 }
 
 .presets {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
 
 .preset-btn {
-  min-height: 38px;
-  padding: 5px 10px;
-  font-size: 0.85rem;
+  min-height: var(--tap-min);
+  padding: 6px 8px;
+  font-size: 0.86rem;
   font-variant-numeric: tabular-nums;
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 9px;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .rules-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px 12px;
   padding-top: 4px;
   border-top: 1px solid var(--line);
 }
 
 @media (max-width: 600px) {
   .rules-grid { grid-template-columns: 1fr; }
+}
+
+.advanced-rules {
+  border-top: 1px solid var(--line);
+  padding-top: 2px;
+}
+.advanced-rules[hidden] { display: none; }
+
+.advanced-summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap-min);
+  padding: 6px 4px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+.advanced-summary::-webkit-details-marker { display: none; }
+.advanced-summary::before {
+  content: "▸";
+  font-size: 0.9rem;
+  color: var(--accent);
+  transition: transform 0.14s ease;
+}
+.advanced-rules[open] .advanced-summary::before {
+  transform: rotate(90deg);
+}
+
+.advanced-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  padding-top: 6px;
+}
+@media (max-width: 600px) {
+  .advanced-body { grid-template-columns: 1fr; }
 }
 
 .rule-group {
@@ -320,7 +362,7 @@ button:active { filter: brightness(0.92); }
 
 .pill-btn {
   min-height: 44px;
-  padding: 6px 11px;
+  padding: 6px 10px;
   font-size: 0.85rem;
   background: var(--bg);
   border: 1px solid var(--line);
@@ -330,10 +372,10 @@ button:active { filter: brightness(0.92); }
 }
 
 .pill-btn[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: #edf2ee;
+  color: var(--accent);
   border-color: var(--accent);
-  font-weight: 600;
+  font-weight: 650;
 }
 
 .breakdown {
@@ -412,14 +454,54 @@ button:active { filter: brightness(0.92); }
 }
 .diff-note[hidden] { display: none; }
 
+.actions-bar {
+  display: grid;
+  gap: 6px;
+}
+
 .actions {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 600px) {
   .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .actions .action-btn.primary { grid-column: 1 / -1; }
+}
+
+.reset-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.reset-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: var(--tap-min);
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+.reset-link:hover {
+  background: var(--bg);
+  border-color: var(--line);
+}
+.reset-link svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
 }
 
 .action-btn {
@@ -453,6 +535,9 @@ button:active { filter: brightness(0.92); }
 
 .toast {
   position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
   left: 50%;
   bottom: max(20px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
@@ -463,11 +548,32 @@ button:active { filter: brightness(0.92); }
   font-size: 0.88rem;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
   z-index: 50;
-  pointer-events: none;
   max-width: min(92vw, 28rem);
   text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 .toast[hidden] { display: none; }
+.toast-undo {
+  min-width: auto;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--surface);
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+
+@media (max-width: 600px) {
+  .card { gap: 10px; padding: 12px; }
+  .amount-box { min-height: 52px; }
+  .bd-row { padding: 7px 4px; }
+  .bd-net { padding: 10px 12px; }
+}
 
 dialog {
   color: inherit;

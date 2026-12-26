@@ -34,6 +34,9 @@ const invoiceData = {
 
 let toastTimer = null;
 let lastResult = null;
+let userEditedAmount = false;
+let lastResetSnapshot = null;
+let lastClearedInvoice = null;
 
 function safeGet(key) {
   try {
@@ -99,13 +102,42 @@ function renderRichParagraph(node, text) {
   }
 }
 
-function showToast(msg) {
+function hideToast() {
   const toast = el('toast');
   if (!toast) return;
-  toast.textContent = msg;
-  toast.hidden = false;
+  if (typeof toast.hidePopover === 'function') {
+    try { toast.hidePopover(); } catch {}
+  }
+  toast.hidden = true;
+  toast.replaceChildren();
+}
+
+function showToast(msg, opts) {
+  const toast = el('toast');
+  if (!toast) return;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toast.hidden = true; }, 1800);
+  toast.replaceChildren();
+  const textSpan = document.createElement('span');
+  textSpan.textContent = msg;
+  toast.append(textSpan);
+  const hasUndo = opts && typeof opts.onUndo === 'function';
+  if (hasUndo) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-undo';
+    btn.textContent = opts.undoLabel || 'Undo';
+    btn.onclick = () => {
+      clearTimeout(toastTimer);
+      hideToast();
+      opts.onUndo();
+    };
+    toast.append(btn);
+  }
+  toast.hidden = false;
+  if (typeof toast.showPopover === 'function') {
+    try { toast.showPopover(); } catch {}
+  }
+  toastTimer = setTimeout(hideToast, hasUndo ? 5000 : 1800);
 }
 
 function applySavedState() {
@@ -114,6 +146,7 @@ function applySavedState() {
     if (['base', 'gross', 'net'].includes(saved.mode)) state.mode = saved.mode;
     if (Number.isFinite(Number(saved.amount)) && Number(saved.amount) >= 0) {
       state.amount = Math.min(MAX_YEN, Math.floor(Number(saved.amount)));
+      userEditedAmount = true;
     }
     if ([0, 8, 10].includes(Number(saved.taxRate))) state.taxRate = Number(saved.taxRate);
     if (['floor', 'round', 'ceil'].includes(saved.rounding)) state.rounding = saved.rounding;
@@ -127,7 +160,10 @@ function applySavedState() {
     const hm = hashParams.get('mode');
     if (['base', 'gross', 'net'].includes(hm)) state.mode = hm;
     const ha = hashParams.get('amount');
-    if (ha !== null && /^\d{1,12}$/.test(ha)) state.amount = Math.min(MAX_YEN, Number(ha));
+    if (ha !== null && /^\d{1,12}$/.test(ha)) {
+      state.amount = Math.min(MAX_YEN, Number(ha));
+      userEditedAmount = true;
+    }
     const ht = hashParams.get('tax');
     if (ht !== null && [0, 8, 10].includes(Number(ht))) state.taxRate = Number(ht);
     const hr = hashParams.get('round');
@@ -173,8 +209,21 @@ function syncControlsUI() {
     btn.setAttribute('aria-pressed', String(btn.dataset.basis === state.whBasis));
   }
 
-  el('roundingGroup').hidden = state.taxRate === 0;
-  el('whBasisGroup').hidden = !state.withholding || state.taxRate === 0;
+  const hideRounding = state.taxRate === 0;
+  const hideWhBasis = !state.withholding || state.taxRate === 0;
+  el('roundingGroup').hidden = hideRounding;
+  el('whBasisGroup').hidden = hideWhBasis;
+  const advRules = el('advancedRules');
+  if (advRules) {
+    advRules.hidden = hideRounding && hideWhBasis;
+    const roundLabel = state.rounding === 'round' ? t.roundRound : state.rounding === 'ceil' ? t.roundCeil : t.roundFloor;
+    const basisLabel = state.whBasis === 'gross' ? t.advancedBasisGrossShort : t.advancedBasisBaseShort;
+    const parts = [];
+    if (!hideRounding) parts.push(`${t.advancedRoundTag} ${roundLabel}`);
+    if (!hideWhBasis) parts.push(`${t.advancedBasisTag} ${basisLabel}`);
+    const sep = currentLang() === 'ja' ? '：' : ': ';
+    el('advancedSummary').textContent = `${t.advancedPrefix}${sep}${parts.join(' · ')}`;
+  }
 
   const hintKey = state.mode === 'gross' ? 'amountHintGross' : state.mode === 'net' ? 'amountHintNet' : 'amountHintBase';
   el('amountHint').dataset.text = hintKey;
@@ -185,6 +234,7 @@ function syncControlsUI() {
   if (document.activeElement !== amountInput) {
     amountInput.value = expectedText;
   }
+  amountInput.dataset.defaultValue = userEditedAmount ? '0' : '1';
   el('clearAmount').hidden = !amountInput.value;
 }
 
@@ -205,7 +255,9 @@ function renderCalculation() {
   if (!state.withholding) {
     el('outWhMeta').textContent = t.resWhNoteNone;
   } else {
-    const tierNote = res.whSubject > WH_THRESHOLD ? t.resWhNoteHigh : t.resWhNoteLow;
+    const tierNote = res.tier2 > 0
+      ? `10.21% ${fmtYen(res.tier1)} ＋ 20.42% ${fmtYen(res.tier2)}`
+      : t.resWhNoteLow;
     el('outWhMeta').textContent = state.whBasis === 'gross' && state.taxRate > 0
       ? `${tierNote} (${t.resWhGrossNote})`
       : tierNote;
@@ -255,10 +307,12 @@ function renderPrintSheet(res) {
   const clientName = invoiceData.client.trim() || (currentLang() === 'ja' ? '＿＿＿＿＿＿＿＿＿＿ 御中' : 'Client Name');
   parties.append(makeEl('div', 'p-client', clientName));
   const fromBox = makeEl('div', 'p-from');
-  const fromText = invoiceData.from.trim() || t.printFromLabel;
-  fromBox.append(makeEl('div', '', fromText));
+  const fromText = invoiceData.from.trim();
+  if (fromText) {
+    fromBox.append(makeEl('div', '', fromText));
+  }
   const tCheck = validateTNumber(invoiceData.tNumber);
-  if (!tCheck.empty) {
+  if (!tCheck.empty && state.taxRate > 0) {
     fromBox.append(makeEl('div', '', `${t.printTLabel}: ${tCheck.normalized}`));
   }
   parties.append(fromBox);
@@ -289,7 +343,10 @@ function renderPrintSheet(res) {
   addRow(t.resTax, `${state.taxRate}%`, fmtYen(res.tax));
   addRow(t.resGross, '—', fmtYen(res.gross));
   if (state.withholding) {
-    addRow(t.resWh, res.whSubject > WH_THRESHOLD ? '10.21%/20.42%' : '10.21%', fmtNegYen(res.withholding));
+    const whLabel = state.whBasis === 'gross' && state.taxRate > 0
+      ? `${t.resWh} (${t.printWhGrossTag})`
+      : t.resWh;
+    addRow(whLabel, res.whSubject > WH_THRESHOLD ? '10.21%/20.42%' : '10.21%', fmtNegYen(res.withholding));
     addRow(t.resNet, '—', fmtYen(res.net));
   }
   table.append(thead, tbody);
@@ -366,12 +423,15 @@ function updateTNumberFeedback() {
   statusEl.className = 'field-hint';
   if (check.empty) {
     statusEl.textContent = '';
-  } else if (check.valid) {
-    statusEl.classList.add('ok');
-    statusEl.textContent = t.invTValid;
-  } else {
+  } else if (!check.valid) {
     statusEl.classList.add('bad');
     statusEl.textContent = t.invTInvalid;
+  } else if (state.taxRate === 0) {
+    statusEl.classList.add('bad');
+    statusEl.textContent = t.invTExemptWarn;
+  } else {
+    statusEl.classList.add('ok');
+    statusEl.textContent = t.invTValid;
   }
 }
 
@@ -474,6 +534,8 @@ function wireEvents() {
   amountInput.oninput = () => {
     const digits = amountInput.value.replace(/[^\d]/g, '');
     state.amount = digits ? Math.min(MAX_YEN, Number(digits)) : 0;
+    userEditedAmount = state.amount > 0;
+    amountInput.dataset.defaultValue = userEditedAmount ? '0' : '1';
     el('clearAmount').hidden = !digits;
     persistState();
     renderCalculation();
@@ -488,7 +550,9 @@ function wireEvents() {
 
   el('clearAmount').onclick = () => {
     state.amount = 0;
+    userEditedAmount = false;
     amountInput.value = '';
+    amountInput.dataset.defaultValue = '1';
     el('clearAmount').hidden = true;
     persistState();
     renderCalculation();
@@ -498,7 +562,9 @@ function wireEvents() {
   for (const btn of document.querySelectorAll('.preset-btn')) {
     btn.onclick = () => {
       state.amount = Number(btn.dataset.amount) || 0;
+      userEditedAmount = true;
       amountInput.value = state.amount.toLocaleString('en-US');
+      amountInput.dataset.defaultValue = '0';
       el('clearAmount').hidden = false;
       persistState();
       renderCalculation();
@@ -510,6 +576,7 @@ function wireEvents() {
       state.taxRate = Number(btn.dataset.tax);
       persistState();
       syncControlsUI();
+      updateTNumberFeedback();
       renderCalculation();
     };
   }
@@ -561,22 +628,45 @@ function wireEvents() {
   };
 
   el('resetBtn').onclick = () => {
+    const t = messages[currentLang()];
+    lastResetSnapshot = {
+      state: { ...state },
+      userEditedAmount,
+      hash: location.hash
+    };
     state.mode = 'base';
     state.amount = 0;
     state.taxRate = 10;
     state.rounding = 'floor';
     state.withholding = true;
     state.whBasis = 'base';
+    userEditedAmount = false;
     amountInput.value = '';
     if (location.hash && location.protocol !== 'file:') {
       history.replaceState(null, '', location.pathname + location.search);
     }
     persistState();
     syncControlsUI();
+    updateTNumberFeedback();
     renderCalculation();
+    showToast(t.resetToast, {
+      undoLabel: t.undo,
+      onUndo: () => {
+        if (!lastResetSnapshot) return;
+        Object.assign(state, lastResetSnapshot.state);
+        userEditedAmount = lastResetSnapshot.userEditedAmount;
+        if (lastResetSnapshot.hash && location.protocol !== 'file:') {
+          history.replaceState(null, '', location.pathname + location.search + lastResetSnapshot.hash);
+        }
+        lastResetSnapshot = null;
+        persistState();
+        syncControlsUI();
+        updateTNumberFeedback();
+        renderCalculation();
+      }
+    });
   };
 
-  el('openInvoice'); // keep ref clear
   el('invoiceBtn').onclick = () => {
     el('invDate').value = invoiceData.date || todayISO();
     el('invDueDate').value = invoiceData.dueDate;
@@ -609,11 +699,18 @@ function wireEvents() {
   bindInv('invBank', 'bank');
 
   el('invPrint').onclick = () => {
+    if (state.amount <= 0) {
+      const t = messages[currentLang()];
+      showToast(t.invZeroAmountToast);
+      return;
+    }
     renderPrintSheet(lastResult || calculate(state.mode, state.amount, state));
     window.print();
   };
 
   el('invClear').onclick = () => {
+    const t = messages[currentLang()];
+    lastClearedInvoice = { ...invoiceData };
     for (const k of Object.keys(invoiceData)) invoiceData[k] = '';
     invoiceData.date = todayISO();
     el('invDate').value = invoiceData.date;
@@ -627,6 +724,25 @@ function wireEvents() {
     persistInvoice();
     updateTNumberFeedback();
     renderPrintSheet(lastResult || calculate(state.mode, state.amount, state));
+    showToast(t.invClearedToast, {
+      undoLabel: t.undo,
+      onUndo: () => {
+        if (!lastClearedInvoice) return;
+        Object.assign(invoiceData, lastClearedInvoice);
+        lastClearedInvoice = null;
+        el('invDate').value = invoiceData.date || todayISO();
+        el('invDueDate').value = invoiceData.dueDate;
+        el('invNo').value = invoiceData.no;
+        el('invClient').value = invoiceData.client;
+        el('invSubject').value = invoiceData.subject;
+        el('invFrom').value = invoiceData.from;
+        el('invTNumber').value = invoiceData.tNumber;
+        el('invBank').value = invoiceData.bank;
+        persistInvoice();
+        updateTNumberFeedback();
+        renderPrintSheet(lastResult || calculate(state.mode, state.amount, state));
+      }
+    });
   };
 
   document.addEventListener('keydown', event => {
