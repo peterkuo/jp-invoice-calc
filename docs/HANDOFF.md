@@ -54,3 +54,7 @@ node tools/preview.mjs
 Set-Location C:\projects\webApp\jp-invoice-calc
 node ..\webapp-kit\tools\publish-app.mjs jp-invoice-calc --publish --queue
 ```
+
+## Wave 3 CSS 回補（v003，2026-12-27）
+- 補齊全域 `[hidden] { display: none !important; }`（R105），並於 `body` / `.card` / `.amount-wrap` 補上 `grid-template-columns: minmax(0, 1fr)`（R170）修復手機 390px `section.card (376>360)` 水平溢位；升版 `v002 -> v003` 並重建 `offline.html`。
+- 驗證：`node --test tools/verify.mjs` 20/20 PASS、`stability-lint` 0 error、`stability-smoke` 8/8 PASS。

@@ -26,6 +26,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -36,6 +37,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   align-content: start;
 }
@@ -160,6 +162,7 @@ button:active { filter: brightness(0.92); }
   border-radius: 16px;
   padding: clamp(14px, 3vw, 20px);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   min-width: 0;
 }
@@ -194,6 +197,7 @@ button:active { filter: brightness(0.92); }
 
 .amount-wrap {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
 }
 
