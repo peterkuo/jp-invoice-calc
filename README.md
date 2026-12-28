@@ -6,6 +6,12 @@ A local, offline-ready two-way calculator for Japanese freelancers handling **10
 
 > **Region & Disclaimer:** Designed specifically for Japanese tax rules (`JP`). Results are provided for local estimation convenience only and do not constitute formal tax or legal advice.
 
+## Input and privacy
+
+Enter whole yen up to 999,999,999,999. Full-width digits and correctly grouped commas are accepted. Invalid amounts pause calculation and output. The fee-only withholding basis assumes a separate consumption tax amount on the invoice. See [NTA No. 2795](https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2795.htm).
+
+Shared calculations are temporary. Reloading restores the original link. Returning to your saved calculation discards shared-page edits. A shared page starts with blank invoice fields.
+
 ## Features
 
 - **Two-way calculation:** Compute **From Base Fee (税抜)**, **From Gross (税込)**, or **From Net Take-Home (手取り逆算)** using exact integer-yen arithmetic and binary search for 1-yen rounding precision.

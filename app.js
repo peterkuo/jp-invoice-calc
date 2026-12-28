@@ -38,9 +38,15 @@ let userEditedAmount = false;
 let lastResetSnapshot = null;
 let lastClearedInvoice = null;
 
+const defaults = { ...state };
+const savedRevisions = new Map();
+let shared = false;
+let invalidAmount = '';
+
 function safeGet(key) {
   try {
     const raw = localStorage.getItem(key);
+    savedRevisions.set(key, raw);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     return parsed && typeof parsed === 'object' ? parsed : null;
@@ -50,9 +56,18 @@ function safeGet(key) {
 }
 
 function safeSet(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {}
+  if (shared) return;
+  const next = JSON.stringify(value);
+  const warn = () => { el('saveError').hidden = false; };
+  const commit = () => {
+    try {
+      if (localStorage.getItem(key) !== savedRevisions.get(key)) return warn();
+      localStorage.setItem(key, next);
+      savedRevisions.set(key, next);
+    } catch { warn(); }
+  };
+  if (navigator.locks) navigator.locks.request(key, commit).catch(warn);
+  else commit();
 }
 
 function todayISO() {
@@ -141,12 +156,19 @@ function showToast(msg, opts) {
 }
 
 function applySavedState() {
-  const saved = safeGet(STATE_KEY);
+  const params = new URLSearchParams(location.hash.slice(1));
+  shared = ['mode', 'amount', 'tax', 'round', 'wh', 'basis'].some(k => params.has(k));
+  el('sharedNotice').hidden = !shared;
+  el('expired').hidden = Date.now() <= Date.parse(LAW_META.reviewDue + 'T23:59:59.999+09:00');
+  const saved = shared ? null : safeGet(STATE_KEY);
   if (saved && saved.schemaVersion === 1) {
     if (['base', 'gross', 'net'].includes(saved.mode)) state.mode = saved.mode;
-    if (Number.isFinite(Number(saved.amount)) && Number(saved.amount) >= 0) {
-      state.amount = Math.min(MAX_YEN, Math.floor(Number(saved.amount)));
+    if (typeof saved.amount === 'number' && parseYen(saved.amount) !== null) {
+      state.amount = saved.amount;
       userEditedAmount = true;
+    }
+    if (typeof saved.invalidAmount === 'string' && parseYen(saved.invalidAmount) === null) {
+      invalidAmount = saved.invalidAmount;
     }
     if ([0, 8, 10].includes(Number(saved.taxRate))) state.taxRate = Number(saved.taxRate);
     if (['floor', 'round', 'ceil'].includes(saved.rounding)) state.rounding = saved.rounding;
@@ -160,8 +182,12 @@ function applySavedState() {
     const hm = hashParams.get('mode');
     if (['base', 'gross', 'net'].includes(hm)) state.mode = hm;
     const ha = hashParams.get('amount');
-    if (ha !== null && /^\d{1,12}$/.test(ha)) {
-      state.amount = Math.min(MAX_YEN, Number(ha));
+    const value = parseYen(ha);
+    if (value === null || hashParams.getAll('amount').length !== 1 || !ha.trim()) {
+      invalidAmount = ha || '?';
+      state.amount = 0;
+    } else {
+      state.amount = value;
       userEditedAmount = true;
     }
     const ht = hashParams.get('tax');
@@ -174,7 +200,7 @@ function applySavedState() {
     if (['base', 'gross'].includes(hb)) state.whBasis = hb;
   }
 
-  const savedInv = safeGet(INVOICE_KEY);
+  const savedInv = shared ? null : safeGet(INVOICE_KEY);
   if (savedInv && savedInv.schemaVersion === 1) {
     for (const k of Object.keys(invoiceData)) {
       if (typeof savedInv[k] === 'string') invoiceData[k] = savedInv[k];
@@ -184,7 +210,7 @@ function applySavedState() {
 }
 
 function persistState() {
-  safeSet(STATE_KEY, { schemaVersion: 1, ...state });
+  safeSet(STATE_KEY, { schemaVersion: 1, ...state, invalidAmount });
 }
 
 function persistInvoice() {
@@ -232,7 +258,7 @@ function syncControlsUI() {
   const amountInput = el('amount');
   const expectedText = state.amount > 0 ? state.amount.toLocaleString('en-US') : '';
   if (document.activeElement !== amountInput) {
-    amountInput.value = expectedText;
+    amountInput.value = invalidAmount || expectedText;
   }
   amountInput.dataset.defaultValue = userEditedAmount ? '0' : '1';
   el('clearAmount').hidden = !amountInput.value;
@@ -240,8 +266,25 @@ function syncControlsUI() {
 
 function renderCalculation() {
   const t = messages[currentLang()];
+  const tooHigh = state.mode === 'net' && state.amount > computeFromBase(MAX_YEN, state).net;
+  const error = invalidAmount ? t.amountError : tooHigh ? t.tooHigh : '';
+  el('amountError').hidden = !error;
+  el('amountError').textContent = error;
+  el('amount').setAttribute('aria-invalid', String(Boolean(error)));
+  for (const id of ['copyBtn', 'shareBtn', 'invoiceBtn', 'invPrint']) el(id).disabled = Boolean(error);
+  if (error) {
+    lastResult = null;
+    el('nearResult').textContent = '';
+    for (const id of ['outBase', 'outTax', 'outGross', 'outWh', 'outNet', 'outWhMeta', 'outTaxMeta',
+      'invPrevBase', 'invPrevTax', 'invPrevGross', 'invPrevWh', 'invPrevNet']) el(id).textContent = '—';
+    el('diffNote').hidden = true;
+    el('diffNote').textContent = '';
+    el('printArea').textContent = error;
+    return;
+  }
   const res = calculate(state.mode, state.amount, state);
   lastResult = res;
+  el('nearResult').textContent = t.resGross + ' ' + fmtYen(res.gross) + ' · ' + t.resNet + ' ' + fmtYen(res.net);
 
   el('outBase').textContent = fmtYen(res.base);
   el('outTax').textContent = fmtYen(res.tax);
@@ -491,7 +534,27 @@ async function copyText(text, successMsg) {
   }
 }
 
+function switchCalculation() {
+  hideToast();
+  if (invoiceDialog.open) invoiceDialog.close();
+  for (const field of invoiceDialog.querySelectorAll('input,textarea')) field.value = '';
+  for (const key of Object.keys(invoiceData)) invoiceData[key] = '';
+  Object.assign(state, defaults);
+  invalidAmount = '';
+  userEditedAmount = false;
+  lastResetSnapshot = lastClearedInvoice = null;
+  el('saveError').hidden = true;
+  el('amount').blur();
+  applySavedState();
+  translate();
+}
+
 function wireEvents() {
+  window.addEventListener('hashchange', switchCalculation);
+  el('personal').onclick = () => {
+    history.replaceState(null, '', location.pathname + location.search);
+    switchCalculation();
+  };
   language.onchange = () => {
     choice = matchLanguage(language.value);
     try {
@@ -509,7 +572,7 @@ function wireEvents() {
 
   el('help').onclick = () => helpDialog.showModal();
   el('fatalReload').onclick = () => {
-    try { localStorage.removeItem(STATE_KEY); } catch {}
+    invalidAmount = '';
     state.mode = 'base';
     state.amount = 100000;
     state.taxRate = 10;
@@ -532,23 +595,27 @@ function wireEvents() {
 
   const amountInput = el('amount');
   amountInput.oninput = () => {
-    const digits = amountInput.value.replace(/[^\d]/g, '');
-    state.amount = digits ? Math.min(MAX_YEN, Number(digits)) : 0;
-    userEditedAmount = state.amount > 0;
+    const parsed = parseYen(amountInput.value);
+    invalidAmount = parsed === null ? amountInput.value : '';
+    state.amount = parsed ?? 0;
+    userEditedAmount = Boolean(amountInput.value);
     amountInput.dataset.defaultValue = userEditedAmount ? '0' : '1';
-    el('clearAmount').hidden = !digits;
+    el('clearAmount').hidden = !amountInput.value;
     persistState();
     renderCalculation();
   };
   amountInput.onblur = () => {
+    if (invalidAmount) return;
     amountInput.value = state.amount > 0 ? state.amount.toLocaleString('en-US') : '';
     el('clearAmount').hidden = !amountInput.value;
   };
+  // Do not replace the value on focus: autofill and select-all own the selection.
   amountInput.onfocus = () => {
-    amountInput.value = state.amount > 0 ? String(state.amount) : '';
+    if (!userEditedAmount && !invalidAmount) amountInput.select();
   };
 
   el('clearAmount').onclick = () => {
+    invalidAmount = '';
     state.amount = 0;
     userEditedAmount = false;
     amountInput.value = '';
@@ -561,6 +628,7 @@ function wireEvents() {
 
   for (const btn of document.querySelectorAll('.preset-btn')) {
     btn.onclick = () => {
+      invalidAmount = '';
       state.amount = Number(btn.dataset.amount) || 0;
       userEditedAmount = true;
       amountInput.value = state.amount.toLocaleString('en-US');
@@ -632,7 +700,7 @@ function wireEvents() {
     lastResetSnapshot = {
       state: { ...state },
       userEditedAmount,
-      hash: location.hash
+      invalidAmount
     };
     state.mode = 'base';
     state.amount = 0;
@@ -642,9 +710,7 @@ function wireEvents() {
     state.whBasis = 'base';
     userEditedAmount = false;
     amountInput.value = '';
-    if (location.hash && location.protocol !== 'file:') {
-      history.replaceState(null, '', location.pathname + location.search);
-    }
+    invalidAmount = '';
     persistState();
     syncControlsUI();
     updateTNumberFeedback();
@@ -655,9 +721,7 @@ function wireEvents() {
         if (!lastResetSnapshot) return;
         Object.assign(state, lastResetSnapshot.state);
         userEditedAmount = lastResetSnapshot.userEditedAmount;
-        if (lastResetSnapshot.hash && location.protocol !== 'file:') {
-          history.replaceState(null, '', location.pathname + location.search + lastResetSnapshot.hash);
-        }
+        invalidAmount = lastResetSnapshot.invalidAmount;
         lastResetSnapshot = null;
         persistState();
         syncControlsUI();

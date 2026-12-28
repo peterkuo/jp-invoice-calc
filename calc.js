@@ -10,6 +10,21 @@ const WH_DENOM = 10000;
 const WH_AT_THRESHOLD = 102100; // 1,000,000 * 10.21%
 const MAX_YEN = 999999999999; // < 1 trillion yen, keeps all integer products well within Number.MAX_SAFE_INTEGER
 
+const LAW_META = Object.freeze({
+  region: 'JP', taxYear: 2026, effectiveFrom: '2023-10-01', reviewDue: '2026-12-31',
+  authority: '国税庁', officialUrl: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2795.htm'
+});
+
+// Only normalize full-width digits and commas. Signs, decimal points,
+// exponent notation, malformed groups and other characters are errors.
+function parseYen(raw) {
+  const text = String(raw).trim().replace(/[０-９，]/g,
+    c => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
+  if (text === '') return 0;
+  if (!/^(?:[0-9]{1,12}|[0-9]{1,3}(?:,[0-9]{3}){1,3})$/.test(text)) return null;
+  return Number(text.replaceAll(',', ''));
+}
+
 function normalizeOptions(raw) {
   const opts = raw && typeof raw === 'object' ? raw : {};
   const taxRate = [0, 8, 10].includes(Number(opts.taxRate)) ? Number(opts.taxRate) : 10;
@@ -164,6 +179,7 @@ if (typeof module !== 'undefined') {
     WH_THRESHOLD,
     WH_AT_THRESHOLD,
     MAX_YEN,
+    parseYen, LAW_META,
     normalizeOptions,
     calcTax,
     calcWithholding,

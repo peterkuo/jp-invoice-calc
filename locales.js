@@ -52,7 +52,7 @@ const messages = {
     "resWhGrossNote": "税込金額ベースで計算",
     "resNet": "差引振込額（手取り）",
     "roundingDiffNote": "1円単位の端数により目標額との差が {diff} 円生じます（最も近い金額を表示）。",
-    "disclaimer": "※ 本ツールの結果は端末内での試算目安であり、正式な税務・法律助言ではありません（国税庁 源泉徴収税額 10.21%・20.42% および 適格請求書等保存方式 10%・8% 端数処理規定に基づく参考値）。",
+    "disclaimer": "2026 · ※ 本ツールの結果は端末内での試算目安であり、正式な税務・法律助言ではありません（国税庁 源泉徴収税額 10.21%・20.42% および 適格請求書等保存方式 10%・8% 端数処理規定に基づく参考値）。",
     "copyResult": "内訳をコピー",
     "openInvoice": "簡易請求書・印刷",
     "shareCalc": "計算リンク共有",
@@ -105,7 +105,7 @@ const messages = {
     "helpModes": "**双方向モード**：「税抜から」「税込から」「手取りから逆算」を切り替えられます。手取り逆算では1円単位の丸め誤差を考慮し、実際の税抜請求額が即座に一致する値を求めます。",
     "helpRules": "**税制ルール**：源泉徴収は**100万円以下 10.21%**、**100万円超 20.42%**（1円未満切り捨て）です。請求書上で報酬と消費税が明確に区分されている場合は**税抜額から源泉徴収**するのが原則です。消費税の端数処理はインボイス制度の「1請求書・税率ごとに1回」に準拠しています。",
     "helpInvoice": "**簡易請求書・共有**：宛名やT番号（T＋13桁）、振込先を入力してそのままA4印刷・PDF保存ができます。「計算リンク共有」では金額と税率設定のみをURLに含め、宛名や口座情報は含めません。",
-    "helpDisclaimer": "**免責・参照規定**：本ツールは試算補助用であり、税理士法上の個別税務相談・公式申告書作成には該当しません。正確な取扱いは国税庁タックスアンサー No.2792 等をご確認ください。",
+    "helpDisclaimer": "**免責・参照規定**：本ツールは試算補助用であり、税理士法上の個別税務相談・公式申告書作成には該当しません。正確な取扱いは国税庁タックスアンサー No.2792 等をご確認ください。 2026年・国税庁 No.2795。原稿料・講演料等が対象。消費税額を明確に区分した場合のみ税抜を選べます。",
     "installTitle": "アプリ化・オフライン利用",
     "pastTitle": "バージョン履歴",
     "pastCurrent": "現在のバージョン",
@@ -130,7 +130,13 @@ const messages = {
     "checking": "確認中…",
     "latest": "最新のバージョンです。",
     "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "amountError": "0～999,999,999,999円の整数を入力してください。例：12345、12,345。符号や小数は使えません。",
+    "tooHigh": "税抜金額が12桁を超えます。手取りの目標額を下げてください。",
+    "sharedNotice": "共有リンクの試算です。編集と請求書は保存されません。再読み込みで元のリンクに戻り、保存済みの試算に戻ると編集内容は消えます。",
+    "personal": "保存済みの試算に戻る",
+    "expired": "2026年の制度に基づく試算です。国税庁の最新情報をご確認ください。",
+    "saveError": "別タブでの更新または保存エラーのため、変更は一時的です。再読み込みで保存内容を確認してください。"
   },
   "en": {
     "name": "English",
@@ -181,7 +187,7 @@ const messages = {
     "resWhGrossNote": "Calculated on tax-inclusive total",
     "resNet": "Net Take-Home (Transfer)",
     "roundingDiffNote": "Due to 1-yen integer rounding, actual result differs by {diff} JPY (closest integer shown).",
-    "disclaimer": "For local estimation only; not formal tax or legal advice (based on Japan NTA 10.21%/20.42% withholding & 10%/8% Qualified Invoice rounding rules).",
+    "disclaimer": "2026 · For local estimation only; not formal tax or legal advice (based on Japan NTA 10.21%/20.42% withholding & 10%/8% Qualified Invoice rounding rules).",
     "copyResult": "Copy Summary",
     "openInvoice": "Simple Invoice / Print",
     "shareCalc": "Share Link",
@@ -234,7 +240,7 @@ const messages = {
     "helpModes": "**Two-Way Modes**: Switch between **From Base Fee**, **From Gross**, and **From Net (Reverse)**. Reverse mode solves exact 1-yen integer rounding so your billed amount produces the target bank deposit.",
     "helpRules": "**Japan Tax Rules**: Withholding tax is **10.21%** up to ¥1,000,000 and **20.42%** on the excess (always floored to 1 yen). When consumption tax is clearly separated on the invoice, withholding applies to the **tax-excluded base**. Invoice tax rounding applies once per tax rate.",
     "helpInvoice": "**Simple Invoice & Share**: Fill optional client, T-number (`T` + 13 digits), and bank details to print or save an A4 PDF. **Share Link** encodes only the amount and tax settings—never your personal invoice fields.",
-    "helpDisclaimer": "**Disclaimer**: Applies strictly to Japanese tax rules. Provided for estimation convenience only and is not formal tax or legal advice. Verify specific cases against NTA Tax Answer No. 2792.",
+    "helpDisclaimer": "**Disclaimer**: Applies strictly to Japanese tax rules. Provided for estimation convenience only and is not formal tax or legal advice. Verify specific cases against NTA Tax Answer No. 2792. 2026 · NTA No. 2795 covers payments such as manuscript and lecture fees. Use the fee-only basis only when consumption tax is separately stated.",
     "installTitle": "Install & Offline Use",
     "pastTitle": "Version history",
     "pastCurrent": "Current version",
@@ -259,7 +265,13 @@ const messages = {
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
+    "updateFailed": "Update failed. Try again when online.",
+    "amountError": "Use whole yen (0–999,999,999,999). Enter digits or groups such as 12,345. No signs or decimals.",
+    "tooHigh": "The required base fee exceeds the 12-digit limit. Reduce the target net amount.",
+    "sharedNotice": "Shared calculation. Edits and invoice fields are temporary. Reloading restores the link. Returning discards these edits.",
+    "personal": "Return to my saved calculation",
+    "expired": "Based on 2026 rules. Check current guidance from the National Tax Agency.",
+    "saveError": "Changes are temporary. Storage is unavailable or another tab changed the saved data. Reload to check the saved copy."
   }
 };
 

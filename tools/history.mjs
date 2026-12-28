@@ -28,7 +28,7 @@ function enableDownload() {
 export function fixedHTML(html, version, license) {
   const feedbackFree = String(html || '')
     .replace(
-      /<a id="otherApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="otherApps">[^<]*<\/a>/g,
+      /<a id="(?:otherApps|moreApps)" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="otherApps">[^<]*<\/a>/g,
       ''
     )
     .replace(

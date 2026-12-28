@@ -118,10 +118,10 @@ test('one portable file with same version and full license', () => {
   assert.match(read('version.js').trim(), /^const RELEASE = 'v(?:\d{3}|[1-9]\d{3,})';$/);
   assert.ok(html.includes(read('version.js').trim()));
   const stripped = html
-    .replace(/<a id="otherApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="otherApps">[^<]*<\/a>/g, '')
+    .replace(/<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="otherApps">[^<]*<\/a>/g, '')
     .replace(/<a id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"]*" target="_blank" rel="noopener noreferrer" data-text="feedback">[^<]*<\/a>/g, '');
   assert.doesNotMatch(stripped, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
-  assert.match(html, /id="otherApps" href="https:\/\/peterkuo\.github\.io\/webApps\/"/);
+  assert.match(html, /id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/"/);
   assert.match(html, /id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?app=jp-invoice-calc&amp;lang=en"/);
   assert.doesNotMatch(read('style.css'), /@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline\.html" download=/);
@@ -457,5 +457,29 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
     const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const wired = new RegExp(`(['"\`#])${escaped}\\b`).test(scripts);
     assert.ok(wired, `Orphan <${tag} id="${id}"> in index.html is never referenced by any script`);
+  }
+});
+
+test('Yen parser never removes signs, decimals or malformed separators', () => {
+  for (const raw of ['123.45', '-12345', '−12345', '１２３．４５', '1e3', '1 000', '12,34', '12,345,67', '１２ー３', '1000000000000', '1,000,000,000,000', '¥123']) {
+    assert.equal(calc.parseYen(raw), null, raw);
+  }
+  for (const raw of ['12345', '12,345', '１２，３４５', ' １２３４５ ']) assert.equal(calc.parseYen(raw), 12345);
+  assert.equal(calc.parseYen('999,999,999,999'), calc.MAX_YEN);
+  assert.equal(calc.parseYen('0'), 0);
+});
+
+test('NTA 2795 threshold and one rounding per tax rate', () => {
+  for (const [fee, wh] of [[999999, 102099], [1000000, 102100], [1000001, 102100], [1000005, 102101], [1500000, 204200]]) {
+    assert.equal(calc.calcWithholding(fee, true).total, wh);
+  }
+  assert.equal(calc.calcTax(5, 10, 'round'), 1);
+  assert.equal(calc.calcTax(5, 10, 'floor'), 0);
+  assert.equal(calc.calcTax(5, 8, 'ceil'), 1);
+  for (const whBasis of ['gross', 'base']) for (const taxRate of [0, 8, 10]) {
+    const opt = { taxRate, whBasis, withholding: true };
+    const max = calc.computeFromBase(calc.MAX_YEN, opt).net;
+    assert.equal(calc.solveFromNet(max, opt).net, max);
+    assert.equal(calc.solveFromNet(max + 1, opt).exactMatch, false);
   }
 });

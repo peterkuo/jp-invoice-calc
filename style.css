@@ -560,6 +560,8 @@ button:active { filter: brightness(0.92); }
   gap: 10px;
 }
 .toast[hidden] { display: none; }
+.toast:not(:popover-open) { display: none; }
+#nearResult { font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
 .toast-undo {
   min-width: auto;
   min-height: 32px;
@@ -849,3 +851,13 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     scroll-behavior: auto !important;
   }
 }
+
+@media (max-width: 600px) {
+  :root { --top-gap: 10px }
+}
+.notice, #amountError { margin: 0; padding: 8px 12px; border-radius: 10px; font-size: .9rem; line-height: 1.5; overflow-wrap: anywhere }
+.notice { color: #654500; background: #fff3c4; grid-column: 1 / -1 }
+#personal { min-height: 44px; font: inherit; padding: 6px 12px }
+#amountError { color: #8c1f16; background: #ffe8e5 }
+.amount-box:has([aria-invalid="true"]) { outline: 2px solid #a03926 }
+.action-btn:disabled { opacity: .5; cursor: not-allowed }

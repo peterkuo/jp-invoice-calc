@@ -40,3 +40,14 @@
 ## 📥 第四層：近期討論收件區（待壓縮）
 
 （目前無）
+
+## 領域與參考關係
+
+```knowledge-links
+{"app":"jp-invoice-calc","domain":"財務／稅務／法規試算","secondary":["發票"],"families":["docs/KNOWLEDGE-CALC-FINANCE.md"],"links":[]}
+```
+
+### v004 · 2026-12-28
+- [国税庁 No.2795](https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2795.htm) 適用日本居住者原稿、演講費等。原則含稅，明確分列時可用未稅報酬。100 萬円以下 10.21%，超額部分 20.42%，不足 1 円捨去。150 萬円對應 204,200 円。非所有收款均適用。
+- [適格請求書端數](https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/qa/57.pdf) 每張每種稅率處理一次。本工具一次試算單一稅率。反推先驗 12 位本金上限，離散差額另顯。
+- 金額驗完整字串後才去分組。不能移除所有非數字，聚焦時不可重寫內容造成全選失效。只顯示合法值的結果，分享不含請求書欄位。分享頁不讀寫本機個人資料，編輯僅留該畫面，重新載入回到連結原值。

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="JP">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -574,6 +574,8 @@ button:active { filter: brightness(0.92); }
   gap: 10px;
 }
 .toast[hidden] { display: none; }
+.toast:not(:popover-open) { display: none; }
+#nearResult { font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
 .toast-undo {
   min-width: auto;
   min-height: 32px;
@@ -863,6 +865,16 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     scroll-behavior: auto !important;
   }
 }
+
+@media (max-width: 600px) {
+  :root { --top-gap: 10px }
+}
+.notice, #amountError { margin: 0; padding: 8px 12px; border-radius: 10px; font-size: .9rem; line-height: 1.5; overflow-wrap: anywhere }
+.notice { color: #654500; background: #fff3c4; grid-column: 1 / -1 }
+#personal { min-height: 44px; font: inherit; padding: 6px 12px }
+#amountError { color: #8c1f16; background: #ffe8e5 }
+.amount-box:has([aria-invalid="true"]) { outline: 2px solid #a03926 }
+.action-btn:disabled { opacity: .5; cursor: not-allowed }
 </style>
 </head>
 <body>
@@ -876,7 +888,6 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
         </div>
       </div>
       <div class="top-controls">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -886,6 +897,12 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
       <button id="fatalReload" type="button">Reset &amp; Reload</button>
     </div>
 
+    <aside id="sharedNotice" class="notice" hidden>
+      <span data-text="sharedNotice"></span>
+      <button type="button" id="personal" data-text="personal"></button>
+    </aside>
+    <p id="expired" class="notice" data-text="expired" hidden></p>
+    <p id="saveError" class="notice" data-text="saveError" role="alert" hidden></p>
     <section class="card input-card" aria-label="Calculator input">
       <div class="segmented" role="group" aria-labelledby="modeLabel">
         <span id="modeLabel" class="sr-only" data-text="modeGroupLabel">Calculation direction</span>
@@ -901,13 +918,15 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
         </label>
         <div class="amount-box">
           <span class="yen-sign" aria-hidden="true">¥</span>
-          <input id="amount" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="100,000" dir="ltr">
+          <input size="1" id="amount" aria-describedby="amountHint amountError" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="100,000" dir="ltr">
           <button id="clearAmount" type="button" class="icon-btn" aria-label="Clear amount" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
         </div>
       </div>
 
+      <small id="nearResult" aria-live="polite"></small>
+      <p id="amountError" role="alert" hidden></p>
       <div class="presets" role="group" aria-labelledby="presetGroupLabel">
         <span id="presetGroupLabel" class="sr-only" data-text="presetLabel">Quick amounts</span>
         <button type="button" class="preset-btn" data-amount="50000" dir="ltr">¥50,000</button>
@@ -1019,6 +1038,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
       <button id="close" type="submit" aria-label="Close">×</button>
     </form>
     <div class="help-body">
+      <select id="language" aria-label="Language"></select>
       <p class="rich-help" data-rich="helpIntro"></p>
       <p class="rich-help" data-rich="helpModes"></p>
       <p class="rich-help" data-rich="helpRules"></p>
@@ -1030,7 +1050,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
-        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">See TaiOne’s other apps ↗</a>
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">See TaiOne’s other apps ↗</a>
         <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=jp-invoice-calc&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
 
@@ -1066,24 +1086,24 @@ SOFTWARE.</pre></details>
       <div class="inv-row-2">
         <label>
           <span data-text="invDate">Issue Date</span>
-          <input id="invDate" type="date">
+          <input size="1" id="invDate" type="date">
         </label>
         <label>
           <span data-text="invDueDate">Due Date (Optional)</span>
-          <input id="invDueDate" type="date">
+          <input size="1" id="invDueDate" type="date">
         </label>
       </div>
       <label>
         <span data-text="invNo">Invoice No. (Optional)</span>
-        <input id="invNo" type="text" autocomplete="off" placeholder="INV-2026-001">
+        <input size="1" id="invNo" type="text" autocomplete="off" placeholder="INV-2026-001">
       </label>
       <label>
         <span data-text="invClient">Bill To (Client)</span>
-        <input id="invClient" type="text" autocomplete="off" data-ph="invClientPh">
+        <input size="1" id="invClient" type="text" autocomplete="off" data-ph="invClientPh">
       </label>
       <label>
         <span data-text="invSubject">Item / Description</span>
-        <input id="invSubject" type="text" autocomplete="off" data-ph="invSubjectPh">
+        <input size="1" id="invSubject" type="text" autocomplete="off" data-ph="invSubjectPh">
       </label>
       <label>
         <span data-text="invFrom">From (Name / Studio / Address)</span>
@@ -1091,7 +1111,7 @@ SOFTWARE.</pre></details>
       </label>
       <label>
         <span data-text="invTNumber">Qualified Invoice T-Number (Optional)</span>
-        <input id="invTNumber" type="text" autocomplete="off" maxlength="14" dir="ltr" data-ph="invTNumberPh">
+        <input size="1" id="invTNumber" type="text" autocomplete="off" maxlength="14" dir="ltr" data-ph="invTNumberPh">
         <small id="invTStatus" class="field-hint"></small>
       </label>
       <label>
@@ -1115,7 +1135,7 @@ SOFTWARE.</pre></details>
 
   <section id="printArea" class="print-sheet" aria-hidden="true"></section>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
@@ -1172,7 +1192,7 @@ const messages = {
     "resWhGrossNote": "税込金額ベースで計算",
     "resNet": "差引振込額（手取り）",
     "roundingDiffNote": "1円単位の端数により目標額との差が {diff} 円生じます（最も近い金額を表示）。",
-    "disclaimer": "※ 本ツールの結果は端末内での試算目安であり、正式な税務・法律助言ではありません（国税庁 源泉徴収税額 10.21%・20.42% および 適格請求書等保存方式 10%・8% 端数処理規定に基づく参考値）。",
+    "disclaimer": "2026 · ※ 本ツールの結果は端末内での試算目安であり、正式な税務・法律助言ではありません（国税庁 源泉徴収税額 10.21%・20.42% および 適格請求書等保存方式 10%・8% 端数処理規定に基づく参考値）。",
     "copyResult": "内訳をコピー",
     "openInvoice": "簡易請求書・印刷",
     "shareCalc": "計算リンク共有",
@@ -1225,7 +1245,7 @@ const messages = {
     "helpModes": "**双方向モード**：「税抜から」「税込から」「手取りから逆算」を切り替えられます。手取り逆算では1円単位の丸め誤差を考慮し、実際の税抜請求額が即座に一致する値を求めます。",
     "helpRules": "**税制ルール**：源泉徴収は**100万円以下 10.21%**、**100万円超 20.42%**（1円未満切り捨て）です。請求書上で報酬と消費税が明確に区分されている場合は**税抜額から源泉徴収**するのが原則です。消費税の端数処理はインボイス制度の「1請求書・税率ごとに1回」に準拠しています。",
     "helpInvoice": "**簡易請求書・共有**：宛名やT番号（T＋13桁）、振込先を入力してそのままA4印刷・PDF保存ができます。「計算リンク共有」では金額と税率設定のみをURLに含め、宛名や口座情報は含めません。",
-    "helpDisclaimer": "**免責・参照規定**：本ツールは試算補助用であり、税理士法上の個別税務相談・公式申告書作成には該当しません。正確な取扱いは国税庁タックスアンサー No.2792 等をご確認ください。",
+    "helpDisclaimer": "**免責・参照規定**：本ツールは試算補助用であり、税理士法上の個別税務相談・公式申告書作成には該当しません。正確な取扱いは国税庁タックスアンサー No.2792 等をご確認ください。 2026年・国税庁 No.2795。原稿料・講演料等が対象。消費税額を明確に区分した場合のみ税抜を選べます。",
     "installTitle": "アプリ化・オフライン利用",
     "pastTitle": "バージョン履歴",
     "pastCurrent": "現在のバージョン",
@@ -1250,7 +1270,13 @@ const messages = {
     "checking": "確認中…",
     "latest": "最新のバージョンです。",
     "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "amountError": "0～999,999,999,999円の整数を入力してください。例：12345、12,345。符号や小数は使えません。",
+    "tooHigh": "税抜金額が12桁を超えます。手取りの目標額を下げてください。",
+    "sharedNotice": "共有リンクの試算です。編集と請求書は保存されません。再読み込みで元のリンクに戻り、保存済みの試算に戻ると編集内容は消えます。",
+    "personal": "保存済みの試算に戻る",
+    "expired": "2026年の制度に基づく試算です。国税庁の最新情報をご確認ください。",
+    "saveError": "別タブでの更新または保存エラーのため、変更は一時的です。再読み込みで保存内容を確認してください。"
   },
   "en": {
     "name": "English",
@@ -1301,7 +1327,7 @@ const messages = {
     "resWhGrossNote": "Calculated on tax-inclusive total",
     "resNet": "Net Take-Home (Transfer)",
     "roundingDiffNote": "Due to 1-yen integer rounding, actual result differs by {diff} JPY (closest integer shown).",
-    "disclaimer": "For local estimation only; not formal tax or legal advice (based on Japan NTA 10.21%/20.42% withholding & 10%/8% Qualified Invoice rounding rules).",
+    "disclaimer": "2026 · For local estimation only; not formal tax or legal advice (based on Japan NTA 10.21%/20.42% withholding & 10%/8% Qualified Invoice rounding rules).",
     "copyResult": "Copy Summary",
     "openInvoice": "Simple Invoice / Print",
     "shareCalc": "Share Link",
@@ -1354,7 +1380,7 @@ const messages = {
     "helpModes": "**Two-Way Modes**: Switch between **From Base Fee**, **From Gross**, and **From Net (Reverse)**. Reverse mode solves exact 1-yen integer rounding so your billed amount produces the target bank deposit.",
     "helpRules": "**Japan Tax Rules**: Withholding tax is **10.21%** up to ¥1,000,000 and **20.42%** on the excess (always floored to 1 yen). When consumption tax is clearly separated on the invoice, withholding applies to the **tax-excluded base**. Invoice tax rounding applies once per tax rate.",
     "helpInvoice": "**Simple Invoice & Share**: Fill optional client, T-number (`T` + 13 digits), and bank details to print or save an A4 PDF. **Share Link** encodes only the amount and tax settings—never your personal invoice fields.",
-    "helpDisclaimer": "**Disclaimer**: Applies strictly to Japanese tax rules. Provided for estimation convenience only and is not formal tax or legal advice. Verify specific cases against NTA Tax Answer No. 2792.",
+    "helpDisclaimer": "**Disclaimer**: Applies strictly to Japanese tax rules. Provided for estimation convenience only and is not formal tax or legal advice. Verify specific cases against NTA Tax Answer No. 2792. 2026 · NTA No. 2795 covers payments such as manuscript and lecture fees. Use the fee-only basis only when consumption tax is separately stated.",
     "installTitle": "Install & Offline Use",
     "pastTitle": "Version history",
     "pastCurrent": "Current version",
@@ -1379,7 +1405,13 @@ const messages = {
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
+    "updateFailed": "Update failed. Try again when online.",
+    "amountError": "Use whole yen (0–999,999,999,999). Enter digits or groups such as 12,345. No signs or decimals.",
+    "tooHigh": "The required base fee exceeds the 12-digit limit. Reduce the target net amount.",
+    "sharedNotice": "Shared calculation. Edits and invoice fields are temporary. Reloading restores the link. Returning discards these edits.",
+    "personal": "Return to my saved calculation",
+    "expired": "Based on 2026 rules. Check current guidance from the National Tax Agency.",
+    "saveError": "Changes are temporary. Storage is unavailable or another tab changed the saved data. Reload to check the saved copy."
   }
 };
 
@@ -1409,6 +1441,21 @@ const WH_HIGH_NUM = 2042;  // 20.42% (20% + 0.42% reconstruction special income 
 const WH_DENOM = 10000;
 const WH_AT_THRESHOLD = 102100; // 1,000,000 * 10.21%
 const MAX_YEN = 999999999999; // < 1 trillion yen, keeps all integer products well within Number.MAX_SAFE_INTEGER
+
+const LAW_META = Object.freeze({
+  region: 'JP', taxYear: 2026, effectiveFrom: '2023-10-01', reviewDue: '2026-12-31',
+  authority: '国税庁', officialUrl: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2795.htm'
+});
+
+// Only normalize full-width digits and commas. Signs, decimal points,
+// exponent notation, malformed groups and other characters are errors.
+function parseYen(raw) {
+  const text = String(raw).trim().replace(/[０-９，]/g,
+    c => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
+  if (text === '') return 0;
+  if (!/^(?:[0-9]{1,12}|[0-9]{1,3}(?:,[0-9]{3}){1,3})$/.test(text)) return null;
+  return Number(text.replaceAll(',', ''));
+}
 
 function normalizeOptions(raw) {
   const opts = raw && typeof raw === 'object' ? raw : {};
@@ -1564,6 +1611,7 @@ if (typeof module !== 'undefined') {
     WH_THRESHOLD,
     WH_AT_THRESHOLD,
     MAX_YEN,
+    parseYen, LAW_META,
     normalizeOptions,
     calcTax,
     calcWithholding,
@@ -1616,9 +1664,15 @@ let userEditedAmount = false;
 let lastResetSnapshot = null;
 let lastClearedInvoice = null;
 
+const defaults = { ...state };
+const savedRevisions = new Map();
+let shared = false;
+let invalidAmount = '';
+
 function safeGet(key) {
   try {
     const raw = localStorage.getItem(key);
+    savedRevisions.set(key, raw);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     return parsed && typeof parsed === 'object' ? parsed : null;
@@ -1628,9 +1682,18 @@ function safeGet(key) {
 }
 
 function safeSet(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {}
+  if (shared) return;
+  const next = JSON.stringify(value);
+  const warn = () => { el('saveError').hidden = false; };
+  const commit = () => {
+    try {
+      if (localStorage.getItem(key) !== savedRevisions.get(key)) return warn();
+      localStorage.setItem(key, next);
+      savedRevisions.set(key, next);
+    } catch { warn(); }
+  };
+  if (navigator.locks) navigator.locks.request(key, commit).catch(warn);
+  else commit();
 }
 
 function todayISO() {
@@ -1719,12 +1782,19 @@ function showToast(msg, opts) {
 }
 
 function applySavedState() {
-  const saved = safeGet(STATE_KEY);
+  const params = new URLSearchParams(location.hash.slice(1));
+  shared = ['mode', 'amount', 'tax', 'round', 'wh', 'basis'].some(k => params.has(k));
+  el('sharedNotice').hidden = !shared;
+  el('expired').hidden = Date.now() <= Date.parse(LAW_META.reviewDue + 'T23:59:59.999+09:00');
+  const saved = shared ? null : safeGet(STATE_KEY);
   if (saved && saved.schemaVersion === 1) {
     if (['base', 'gross', 'net'].includes(saved.mode)) state.mode = saved.mode;
-    if (Number.isFinite(Number(saved.amount)) && Number(saved.amount) >= 0) {
-      state.amount = Math.min(MAX_YEN, Math.floor(Number(saved.amount)));
+    if (typeof saved.amount === 'number' && parseYen(saved.amount) !== null) {
+      state.amount = saved.amount;
       userEditedAmount = true;
+    }
+    if (typeof saved.invalidAmount === 'string' && parseYen(saved.invalidAmount) === null) {
+      invalidAmount = saved.invalidAmount;
     }
     if ([0, 8, 10].includes(Number(saved.taxRate))) state.taxRate = Number(saved.taxRate);
     if (['floor', 'round', 'ceil'].includes(saved.rounding)) state.rounding = saved.rounding;
@@ -1738,8 +1808,12 @@ function applySavedState() {
     const hm = hashParams.get('mode');
     if (['base', 'gross', 'net'].includes(hm)) state.mode = hm;
     const ha = hashParams.get('amount');
-    if (ha !== null && /^\d{1,12}$/.test(ha)) {
-      state.amount = Math.min(MAX_YEN, Number(ha));
+    const value = parseYen(ha);
+    if (value === null || hashParams.getAll('amount').length !== 1 || !ha.trim()) {
+      invalidAmount = ha || '?';
+      state.amount = 0;
+    } else {
+      state.amount = value;
       userEditedAmount = true;
     }
     const ht = hashParams.get('tax');
@@ -1752,7 +1826,7 @@ function applySavedState() {
     if (['base', 'gross'].includes(hb)) state.whBasis = hb;
   }
 
-  const savedInv = safeGet(INVOICE_KEY);
+  const savedInv = shared ? null : safeGet(INVOICE_KEY);
   if (savedInv && savedInv.schemaVersion === 1) {
     for (const k of Object.keys(invoiceData)) {
       if (typeof savedInv[k] === 'string') invoiceData[k] = savedInv[k];
@@ -1762,7 +1836,7 @@ function applySavedState() {
 }
 
 function persistState() {
-  safeSet(STATE_KEY, { schemaVersion: 1, ...state });
+  safeSet(STATE_KEY, { schemaVersion: 1, ...state, invalidAmount });
 }
 
 function persistInvoice() {
@@ -1810,7 +1884,7 @@ function syncControlsUI() {
   const amountInput = el('amount');
   const expectedText = state.amount > 0 ? state.amount.toLocaleString('en-US') : '';
   if (document.activeElement !== amountInput) {
-    amountInput.value = expectedText;
+    amountInput.value = invalidAmount || expectedText;
   }
   amountInput.dataset.defaultValue = userEditedAmount ? '0' : '1';
   el('clearAmount').hidden = !amountInput.value;
@@ -1818,8 +1892,25 @@ function syncControlsUI() {
 
 function renderCalculation() {
   const t = messages[currentLang()];
+  const tooHigh = state.mode === 'net' && state.amount > computeFromBase(MAX_YEN, state).net;
+  const error = invalidAmount ? t.amountError : tooHigh ? t.tooHigh : '';
+  el('amountError').hidden = !error;
+  el('amountError').textContent = error;
+  el('amount').setAttribute('aria-invalid', String(Boolean(error)));
+  for (const id of ['copyBtn', 'shareBtn', 'invoiceBtn', 'invPrint']) el(id).disabled = Boolean(error);
+  if (error) {
+    lastResult = null;
+    el('nearResult').textContent = '';
+    for (const id of ['outBase', 'outTax', 'outGross', 'outWh', 'outNet', 'outWhMeta', 'outTaxMeta',
+      'invPrevBase', 'invPrevTax', 'invPrevGross', 'invPrevWh', 'invPrevNet']) el(id).textContent = '—';
+    el('diffNote').hidden = true;
+    el('diffNote').textContent = '';
+    el('printArea').textContent = error;
+    return;
+  }
   const res = calculate(state.mode, state.amount, state);
   lastResult = res;
+  el('nearResult').textContent = t.resGross + ' ' + fmtYen(res.gross) + ' · ' + t.resNet + ' ' + fmtYen(res.net);
 
   el('outBase').textContent = fmtYen(res.base);
   el('outTax').textContent = fmtYen(res.tax);
@@ -2069,7 +2160,27 @@ async function copyText(text, successMsg) {
   }
 }
 
+function switchCalculation() {
+  hideToast();
+  if (invoiceDialog.open) invoiceDialog.close();
+  for (const field of invoiceDialog.querySelectorAll('input,textarea')) field.value = '';
+  for (const key of Object.keys(invoiceData)) invoiceData[key] = '';
+  Object.assign(state, defaults);
+  invalidAmount = '';
+  userEditedAmount = false;
+  lastResetSnapshot = lastClearedInvoice = null;
+  el('saveError').hidden = true;
+  el('amount').blur();
+  applySavedState();
+  translate();
+}
+
 function wireEvents() {
+  window.addEventListener('hashchange', switchCalculation);
+  el('personal').onclick = () => {
+    history.replaceState(null, '', location.pathname + location.search);
+    switchCalculation();
+  };
   language.onchange = () => {
     choice = matchLanguage(language.value);
     try {
@@ -2087,7 +2198,7 @@ function wireEvents() {
 
   el('help').onclick = () => helpDialog.showModal();
   el('fatalReload').onclick = () => {
-    try { localStorage.removeItem(STATE_KEY); } catch {}
+    invalidAmount = '';
     state.mode = 'base';
     state.amount = 100000;
     state.taxRate = 10;
@@ -2110,23 +2221,27 @@ function wireEvents() {
 
   const amountInput = el('amount');
   amountInput.oninput = () => {
-    const digits = amountInput.value.replace(/[^\d]/g, '');
-    state.amount = digits ? Math.min(MAX_YEN, Number(digits)) : 0;
-    userEditedAmount = state.amount > 0;
+    const parsed = parseYen(amountInput.value);
+    invalidAmount = parsed === null ? amountInput.value : '';
+    state.amount = parsed ?? 0;
+    userEditedAmount = Boolean(amountInput.value);
     amountInput.dataset.defaultValue = userEditedAmount ? '0' : '1';
-    el('clearAmount').hidden = !digits;
+    el('clearAmount').hidden = !amountInput.value;
     persistState();
     renderCalculation();
   };
   amountInput.onblur = () => {
+    if (invalidAmount) return;
     amountInput.value = state.amount > 0 ? state.amount.toLocaleString('en-US') : '';
     el('clearAmount').hidden = !amountInput.value;
   };
+  // Do not replace the value on focus: autofill and select-all own the selection.
   amountInput.onfocus = () => {
-    amountInput.value = state.amount > 0 ? String(state.amount) : '';
+    if (!userEditedAmount && !invalidAmount) amountInput.select();
   };
 
   el('clearAmount').onclick = () => {
+    invalidAmount = '';
     state.amount = 0;
     userEditedAmount = false;
     amountInput.value = '';
@@ -2139,6 +2254,7 @@ function wireEvents() {
 
   for (const btn of document.querySelectorAll('.preset-btn')) {
     btn.onclick = () => {
+      invalidAmount = '';
       state.amount = Number(btn.dataset.amount) || 0;
       userEditedAmount = true;
       amountInput.value = state.amount.toLocaleString('en-US');
@@ -2210,7 +2326,7 @@ function wireEvents() {
     lastResetSnapshot = {
       state: { ...state },
       userEditedAmount,
-      hash: location.hash
+      invalidAmount
     };
     state.mode = 'base';
     state.amount = 0;
@@ -2220,9 +2336,7 @@ function wireEvents() {
     state.whBasis = 'base';
     userEditedAmount = false;
     amountInput.value = '';
-    if (location.hash && location.protocol !== 'file:') {
-      history.replaceState(null, '', location.pathname + location.search);
-    }
+    invalidAmount = '';
     persistState();
     syncControlsUI();
     updateTNumberFeedback();
@@ -2233,9 +2347,7 @@ function wireEvents() {
         if (!lastResetSnapshot) return;
         Object.assign(state, lastResetSnapshot.state);
         userEditedAmount = lastResetSnapshot.userEditedAmount;
-        if (lastResetSnapshot.hash && location.protocol !== 'file:') {
-          history.replaceState(null, '', location.pathname + location.search + lastResetSnapshot.hash);
-        }
+        invalidAmount = lastResetSnapshot.invalidAmount;
         lastResetSnapshot = null;
         persistState();
         syncControlsUI();

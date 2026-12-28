@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="JP">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -35,7 +35,6 @@
         </div>
       </div>
       <div class="top-controls">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -45,6 +44,12 @@
       <button id="fatalReload" type="button">Reset &amp; Reload</button>
     </div>
 
+    <aside id="sharedNotice" class="notice" hidden>
+      <span data-text="sharedNotice"></span>
+      <button type="button" id="personal" data-text="personal"></button>
+    </aside>
+    <p id="expired" class="notice" data-text="expired" hidden></p>
+    <p id="saveError" class="notice" data-text="saveError" role="alert" hidden></p>
     <section class="card input-card" aria-label="Calculator input">
       <div class="segmented" role="group" aria-labelledby="modeLabel">
         <span id="modeLabel" class="sr-only" data-text="modeGroupLabel">Calculation direction</span>
@@ -60,13 +65,15 @@
         </label>
         <div class="amount-box">
           <span class="yen-sign" aria-hidden="true">¥</span>
-          <input id="amount" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="100,000" dir="ltr">
+          <input size="1" id="amount" aria-describedby="amountHint amountError" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="100,000" dir="ltr">
           <button id="clearAmount" type="button" class="icon-btn" aria-label="Clear amount" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
         </div>
       </div>
 
+      <small id="nearResult" aria-live="polite"></small>
+      <p id="amountError" role="alert" hidden></p>
       <div class="presets" role="group" aria-labelledby="presetGroupLabel">
         <span id="presetGroupLabel" class="sr-only" data-text="presetLabel">Quick amounts</span>
         <button type="button" class="preset-btn" data-amount="50000" dir="ltr">¥50,000</button>
@@ -178,6 +185,7 @@
       <button id="close" type="submit" aria-label="Close">×</button>
     </form>
     <div class="help-body">
+      <select id="language" aria-label="Language"></select>
       <p class="rich-help" data-rich="helpIntro"></p>
       <p class="rich-help" data-rich="helpModes"></p>
       <p class="rich-help" data-rich="helpRules"></p>
@@ -209,7 +217,7 @@
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
-        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">See TaiOne’s other apps ↗</a>
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">See TaiOne’s other apps ↗</a>
         <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=jp-invoice-calc&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
@@ -225,24 +233,24 @@
       <div class="inv-row-2">
         <label>
           <span data-text="invDate">Issue Date</span>
-          <input id="invDate" type="date">
+          <input size="1" id="invDate" type="date">
         </label>
         <label>
           <span data-text="invDueDate">Due Date (Optional)</span>
-          <input id="invDueDate" type="date">
+          <input size="1" id="invDueDate" type="date">
         </label>
       </div>
       <label>
         <span data-text="invNo">Invoice No. (Optional)</span>
-        <input id="invNo" type="text" autocomplete="off" placeholder="INV-2026-001">
+        <input size="1" id="invNo" type="text" autocomplete="off" placeholder="INV-2026-001">
       </label>
       <label>
         <span data-text="invClient">Bill To (Client)</span>
-        <input id="invClient" type="text" autocomplete="off" data-ph="invClientPh">
+        <input size="1" id="invClient" type="text" autocomplete="off" data-ph="invClientPh">
       </label>
       <label>
         <span data-text="invSubject">Item / Description</span>
-        <input id="invSubject" type="text" autocomplete="off" data-ph="invSubjectPh">
+        <input size="1" id="invSubject" type="text" autocomplete="off" data-ph="invSubjectPh">
       </label>
       <label>
         <span data-text="invFrom">From (Name / Studio / Address)</span>
@@ -250,7 +258,7 @@
       </label>
       <label>
         <span data-text="invTNumber">Qualified Invoice T-Number (Optional)</span>
-        <input id="invTNumber" type="text" autocomplete="off" maxlength="14" dir="ltr" data-ph="invTNumberPh">
+        <input size="1" id="invTNumber" type="text" autocomplete="off" maxlength="14" dir="ltr" data-ph="invTNumberPh">
         <small id="invTStatus" class="field-hint"></small>
       </label>
       <label>

@@ -6,12 +6,12 @@
 - **主要裝置**：全裝置支援（行動優先單手直握大按鍵＋桌機滑鼠／鍵盤），100% 本機執行、零外部 CDN、支援 `offline.html` 離線單檔與 A4 列印／PDF 輸出。
 
 ## 使用者已確認的偏好、專案例外及原因
-- **目前版號狀態**：`v002 · Beta`（`version.js` 為 `v002`，頁首低調顯示 `v002 · Beta by TaiOne`）。轉正移除 `Beta` 前須通過 `webapp-kit/docs/PERSONA-QA.md` 5 角色黑盒假人驗貨。
+- **目前版號狀態**：v004 · Beta。待獨立驗收，尚未推送。轉正前依共用語言規範與五角色黑盒驗貨。
 - **法規免責聲明**：結果卡片下方與「？」說明頁清楚標示「僅供本機試算參考，非正式稅務／法律意見」，註明依據日本國稅廳（国税庁）源泉徴収 10.21%／20.42% 與適格請求書等保存方式 10%／8% 端數處理規定。
 - **R053 分享配置**：屬帶參數計算器，主頁直接配置「計算リンク共有（Share Link）」按鈕（僅編碼金額與稅率／端數／源泉選項至 `#hash`，絕不夾帶宛名、T 番号或口座情報）。
 - **專案例外**：
   - 依 (A) 類豁免僅維護 `ja`＋`en` 介面，`tools/verify.mjs` 對應驗證雙語完整性與非支援語系安全回退 `en`。
-  - `tools/history.mjs` 與 `tools/verify.mjs` 離線白名單放行 `otherApps`（`https://peterkuo.github.io/webApps/`）與 `feedback`（`https://peterkuo.github.io/webApps/feedback/?...`），兩者均僅於使用者主動點擊時另開分頁。
+  - `tools/history.mjs` 與 `tools/verify.mjs` 離線白名單放行 `moreApps`（`https://peterkuo.github.io/webApps/`）與 `feedback`（`https://peterkuo.github.io/webApps/feedback/?...`），兩者均僅於使用者主動點擊時另開分頁。
 
 ## 檔案分工、資料保存、版本與快取機制
 - `calc.js`：純整數日圓演算引擎（10.21%/20.42% 源泉、10%/8%/0% 消費税 `floor`/`round`/`ceil`、税抜／税込基準、手取り逆算二分搜尋）。
@@ -20,7 +20,7 @@
 - `sw.js` / `site.js` / `download.js` / `versions.js`：雙快取隔離（瀏覽器自動查版 vs 安裝版手動更新）、GoatCounter 線上計數、離線單檔 `Ctrl+S`/`⌘S`、按需讀取 `history/index.json`。
 
 ## 單檔離線版產生與驗收、授權和素材來源
-- `node tools/prepare-preview.mjs` 產生 `offline.html`（內嵌 `style.css`、`version.js`、`locales.js`、`calc.js`、`app.js`，移除安裝與歷史區塊，保留 `MIT License` 與 `otherApps`/`feedback` 連結）。
+- `node tools/prepare-preview.mjs` 產生 `offline.html`（內嵌 `style.css`、`version.js`、`locales.js`、`calc.js`、`app.js`，移除安裝與歷史區塊，保留 `MIT License` 與 `moreApps`/`feedback` 連結）。
 - 授權：`MIT License`（`LICENSE`，© 2026 TaiOne）；圖示由 `tools/icons.mjs` 幾何演算法自產 `icons/app-{180,192,512}.png`；無外部素材。
 
 ## 本機預覽、測試、建置及發布指令
@@ -58,3 +58,11 @@ node ..\webapp-kit\tools\publish-app.mjs jp-invoice-calc --publish --queue
 ## Wave 3 CSS 回補（v003，2026-12-27）
 - 補齊全域 `[hidden] { display: none !important; }`（R105），並於 `body` / `.card` / `.amount-wrap` 補上 `grid-template-columns: minmax(0, 1fr)`（R170）修復手機 390px `section.card (376>360)` 水平溢位；升版 `v002 -> v003` 並重建 `offline.html`。
 - 驗證：`node --test tools/verify.mjs` 20/20 PASS、`stability-lint` 0 error、`stability-smoke` 8/8 PASS。
+
+## v004 · Beta
+
+[核心任務與裝置矩陣](../tools/test-profile.json)（R219）。
+
+- 2026-12-28。整數日圓支援全形數字及分組逗號。金額錯誤時保留原值，停止計算、複製、分享、發票及列印。手取り超出本金範圍會提示。聚焦不改寫內容，輸入旁同步總額與手取り。
+- 個人試算與請求書各用原本機鍵。分享頁為明示暫時試算，重載還原分享值，返回載入個人資料。另一分頁修改後不覆寫該筆本機值。日英介面語言移至「？」。
+- 驗證 22 項、Chrome 159 模擬操作 24 組、離線單檔與受控快取、分享頁重開與返回、十輪雙頁競寫、兩尺寸列印媒體及記憶體 PDF。未驗實體手機、印表機、原生分享面板或正式站。R223 反查無已登記引用者，知識證據待獨立覆核。
