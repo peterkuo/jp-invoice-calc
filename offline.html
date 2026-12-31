@@ -1112,6 +1112,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     <h3 data-text="installTitle">Install &amp; Offline Use</h3>
     <p data-text="fixedVersion"></p>
     <footer>
+      <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">See TaiOne’s other apps ↗</a>
@@ -1201,7 +1202,7 @@ SOFTWARE.</pre></details>
 
   <section id="printArea" class="print-sheet" aria-hidden="true"></section>
 <script>
-const RELEASE = 'v005';
+const RELEASE = 'v006';
 </script>
 <script>
 'use strict';
@@ -1342,7 +1343,8 @@ const messages = {
     "sharedNotice": "共有リンクの試算です。編集と請求書は保存されません。再読み込みで元のリンクに戻り、保存済みの試算に戻ると編集内容は消えます。",
     "personal": "保存済みの試算に戻る",
     "expired": "2026年の制度に基づく試算です。国税庁の最新情報をご確認ください。",
-    "saveError": "別タブでの更新または保存エラーのため、変更は一時的です。再読み込みで保存内容を確認してください。"
+    "saveError": "別タブでの更新または保存エラーのため、変更は一時的です。再読み込みで保存内容を確認してください。",
+    "shareApp": "このアプリを共有"
   },
   "en": {
     "name": "English",
@@ -1477,7 +1479,8 @@ const messages = {
     "sharedNotice": "Shared calculation. Edits and invoice fields are temporary. Reloading restores the link. Returning discards these edits.",
     "personal": "Return to my saved calculation",
     "expired": "Based on 2026 rules. Check current guidance from the National Tax Agency.",
-    "saveError": "Changes are temporary. Storage is unavailable or another tab changed the saved data. Reload to check the saved copy."
+    "saveError": "Changes are temporary. Storage is unavailable or another tab changed the saved data. Reload to check the saved copy.",
+    "shareApp": "Share this app"
   }
 };
 
@@ -13228,6 +13231,20 @@ function init() {
 }
 
 init();
+
+;(() => {
+  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
+  if (!b || b.dataset.boundShareApp) return;
+  b.dataset.boundShareApp = '1';
+  b.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+    const title = document.title || '';
+    try {
+      if (navigator.share) { await navigator.share({ title, url: u }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+  });
+})();
 </script>
 </body>
 </html>

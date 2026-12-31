@@ -136,7 +136,8 @@ const messages = {
     "sharedNotice": "共有リンクの試算です。編集と請求書は保存されません。再読み込みで元のリンクに戻り、保存済みの試算に戻ると編集内容は消えます。",
     "personal": "保存済みの試算に戻る",
     "expired": "2026年の制度に基づく試算です。国税庁の最新情報をご確認ください。",
-    "saveError": "別タブでの更新または保存エラーのため、変更は一時的です。再読み込みで保存内容を確認してください。"
+    "saveError": "別タブでの更新または保存エラーのため、変更は一時的です。再読み込みで保存内容を確認してください。",
+    "shareApp": "このアプリを共有"
   },
   "en": {
     "name": "English",
@@ -271,7 +272,8 @@ const messages = {
     "sharedNotice": "Shared calculation. Edits and invoice fields are temporary. Reloading restores the link. Returning discards these edits.",
     "personal": "Return to my saved calculation",
     "expired": "Based on 2026 rules. Check current guidance from the National Tax Agency.",
-    "saveError": "Changes are temporary. Storage is unavailable or another tab changed the saved data. Reload to check the saved copy."
+    "saveError": "Changes are temporary. Storage is unavailable or another tab changed the saved data. Reload to check the saved copy.",
+    "shareApp": "Share this app"
   }
 };
 
