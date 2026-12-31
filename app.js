@@ -177,7 +177,7 @@ function applySavedState() {
   }
 
   // Hash parameters override calculation values cleanly (never personal invoice fields)
-  if (location.hash && location.hash.length > 1) {
+  if (shared) {
     const hashParams = new URLSearchParams(location.hash.slice(1));
     const hm = hashParams.get('mode');
     if (['base', 'gross', 'net'].includes(hm)) state.mode = hm;
@@ -284,7 +284,14 @@ function renderCalculation() {
   }
   const res = calculate(state.mode, state.amount, state);
   lastResult = res;
-  el('nearResult').textContent = t.resGross + ' ' + fmtYen(res.gross) + ' · ' + t.resNet + ' ' + fmtYen(res.net);
+  const shortGross = t.resGross.replace(/\s*[（(][^）)]*[）)]$/, '');
+  const shortNet = t.resNet.replace(/\s*[（(][^）)]*[）)]$/, '');
+  const nearGap = !res.exactMatch && res.diff !== 0
+    ? (currentLang() === 'ja'
+      ? ` · 目標比 ${res.diff > 0 ? '+' : ''}${res.diff}円`
+      : ` · ${res.diff > 0 ? '+' : ''}${res.diff} JPY vs target`)
+    : '';
+  el('nearResult').textContent = `${shortGross} ${fmtYen(res.gross)} · ${shortNet} ${fmtYen(res.net)}${nearGap}`;
 
   el('outBase').textContent = fmtYen(res.base);
   el('outTax').textContent = fmtYen(res.tax);

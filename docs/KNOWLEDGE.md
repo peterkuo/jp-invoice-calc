@@ -51,3 +51,11 @@
 - [国税庁 No.2795](https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2795.htm) 適用日本居住者原稿、演講費等。原則含稅，明確分列時可用未稅報酬。100 萬円以下 10.21%，超額部分 20.42%，不足 1 円捨去。150 萬円對應 204,200 円。非所有收款均適用。
 - [適格請求書端數](https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/qa/57.pdf) 每張每種稅率處理一次。本工具一次試算單一稅率。反推先驗 12 位本金上限，離散差額另顯。
 - 金額驗完整字串後才去分組。不能移除所有非數字，聚焦時不可重寫內容造成全選失效。只顯示合法值的結果，分享不含請求書欄位。分享頁不讀寫本機個人資料，編輯僅留該畫面，重新載入回到連結原值。
+
+### v005 · 2026-12-31（R274 R0 雙核＋`calculator-kit` 純 L1 同位取代）
+- **誤判更正**：`codex-law-backfill` 曾將本案誤填為消費稅申報（`2割特例`/`3割特例`/`80%->70%`）；實際核對 NTA No. 2795 / No. 2792 / No. 6929 / No. 6498 / Q&A 問57 後完成雙核並標記 `R0-VERIFIED`。
+- **2027-01-01 未來法確認**：令和 8 年度稅制改正創設防衛特別所得税 `1.0%`、復興特別所得税調降為 `1.1%`（延長至 `2047-12-31`），合計付加税率維持 `2.1%`，故 `10.21%` / `20.42%` 費率與計算式不變。本輪換代依遷移守則保留 `reviewDue: 2026-12-31`（JST 跨年後正常顯示 R196 淡黃提示條），待後續年度文案覆核獨立處理是否補註防衛特別所得税名稱。
+- **純 L1 JSON 實作關鍵**：`calculator-kit` 註冊的 `solver.monotone` 無法自 JSON 傳入 `forwardFn`，故本案改以 `solve.monotoneLinear`（`nearest-prefer-above`）＋ `tier.progressive` ＋ packed-score `agg.min`（`max(32*d, -32*d+16)+i`）平行投影（DAG 405 節點、深度 ≤ 32）精確承接全部模式（含 `whBasis='gross'` 嵌套取整）並通過 15,011 組對拍零誤差。
+- **IME 全形逗號邊界**：`numeric.mjs` 目前僅將 `[０-９]` 正規化，尚未轉譯全形逗號 `，`（`\uFF0C`）；暫由 `calc.js` 薄轉接先做 `replaceAll('\uFF0C', ',')` 再交 `parseStrictInputNumber`，並已透過 `audit.mjs submit` 回報共用庫。
+- **CSS 級聯踩坑**：`@media (min-width: 760px)` 的 `.rules-grid` 覆寫若置於基礎 `.rules-grid` 之前會因同權重失效，需提高選擇器為 `main .rules-grid` 或移至後方。
+- **評審團 2.1**：修畢桌機雙欄對稱與手機 `#rowNet`＋`#nearResult` `±1 JPY` 提示後達 **93/100 PASS（0 P0 / 0 P1）**。

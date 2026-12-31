@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -160,7 +162,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
             <span data-text="openInvoice">Simple Invoice / Print</span>
           </button>
-          <button id="shareBtn" type="button" class="action-btn">
+          <button id="shareBtn" type="button" class="action-btn" data-role="share">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
             <span data-text="shareCalc">Share Link</span>
           </button>
@@ -240,10 +242,17 @@
           <input size="1" id="invDueDate" type="date">
         </label>
       </div>
-      <label>
-        <span data-text="invNo">Invoice No. (Optional)</span>
-        <input size="1" id="invNo" type="text" autocomplete="off" placeholder="INV-2026-001">
-      </label>
+      <div class="inv-row-2">
+        <label>
+          <span data-text="invNo">Invoice No. (Optional)</span>
+          <input size="1" id="invNo" type="text" autocomplete="off" placeholder="INV-2026-001">
+        </label>
+        <label>
+          <span data-text="invTNumber">Qualified Invoice T-Number (Optional)</span>
+          <input size="1" id="invTNumber" type="text" autocomplete="off" maxlength="14" dir="ltr" data-ph="invTNumberPh">
+          <small id="invTStatus" class="field-hint"></small>
+        </label>
+      </div>
       <label>
         <span data-text="invClient">Bill To (Client)</span>
         <input size="1" id="invClient" type="text" autocomplete="off" data-ph="invClientPh">
@@ -255,11 +264,6 @@
       <label>
         <span data-text="invFrom">From (Name / Studio / Address)</span>
         <textarea id="invFrom" rows="2" data-ph="invFromPh"></textarea>
-      </label>
-      <label>
-        <span data-text="invTNumber">Qualified Invoice T-Number (Optional)</span>
-        <input size="1" id="invTNumber" type="text" autocomplete="off" maxlength="14" dir="ltr" data-ph="invTNumberPh">
-        <small id="invTStatus" class="field-hint"></small>
       </label>
       <label>
         <span data-text="invBank">Bank Transfer Details (Optional)</span>

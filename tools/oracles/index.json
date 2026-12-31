@@ -1,0 +1,550 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "jp-invoice-calc",
+  "cases": [
+    {
+      "id": "JP-BASE-100K-10PCT-FLOOR-EXCL",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "jp-2023-2026",
+      "sourceRefs": [
+        "NTA-No.2795",
+        "NTA-No.6929",
+        "NTA-Invoice-QA-57"
+      ],
+      "input": {
+        "mode": "base",
+        "amount": "100000",
+        "taxRate": "10",
+        "rounding": "floor",
+        "withholding": true,
+        "whBasis": "base"
+      },
+      "expected": {
+        "base": "100000",
+        "tax": "10000",
+        "gross": "110000",
+        "tier1": "10210",
+        "tier2": "0",
+        "withholding": "10210",
+        "net": "99790",
+        "exactMatch": true,
+        "diff": "0"
+      },
+      "derivation": [
+        "tax = floor(100000 * 10 / 100) = 10000",
+        "gross = 100000 + 10000 = 110000",
+        "wh = floor(100000 * 1021 / 10000) = 10210",
+        "net = 110000 - 10210 = 99790"
+      ]
+    },
+    {
+      "id": "JP-BASE-1.5M-NTA-2795-EXAMPLE",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "jp-2023-2026",
+      "sourceRefs": [
+        "NTA-No.2795"
+      ],
+      "input": {
+        "mode": "base",
+        "amount": "1500000",
+        "taxRate": "10",
+        "rounding": "floor",
+        "withholding": true,
+        "whBasis": "base"
+      },
+      "expected": {
+        "base": "1500000",
+        "tax": "150000",
+        "gross": "1650000",
+        "tier1": "102100",
+        "tier2": "102100",
+        "withholding": "204200",
+        "net": "1445800"
+      },
+      "derivation": [
+        "tier1 = 1000000 * 1021 / 10000 = 102100",
+        "tier2 = floor((1500000 - 1000000) * 2042 / 10000) = 102100",
+        "withholding = 204200 (NTA No. 2795 example)",
+        "net = 1650000 - 204200 = 1445800"
+      ]
+    },
+    {
+      "id": "JP-BASE-1M000005-SEAM",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "jp-2023-2026",
+      "sourceRefs": [
+        "NTA-No.2795"
+      ],
+      "input": {
+        "mode": "base",
+        "amount": "1000005",
+        "taxRate": "0",
+        "rounding": "floor",
+        "withholding": true,
+        "whBasis": "base"
+      },
+      "expected": {
+        "base": "1000005",
+        "tax": "0",
+        "gross": "1000005",
+        "tier1": "102100",
+        "tier2": "1",
+        "withholding": "102101",
+        "net": "897904"
+      },
+      "derivation": [
+        "tier1 = 102100",
+        "tier2 = floor(5 * 2042 / 10000) = floor(1.021) = 1",
+        "withholding = 102101",
+        "net = 1000005 - 102101 = 897904"
+      ]
+    },
+    {
+      "id": "JP-TAX-155-10PCT-FLOOR",
+      "kind": "rounding",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "jp-2023-2026",
+      "sourceRefs": [
+        "NTA-Invoice-QA-57"
+      ],
+      "input": {
+        "mode": "base",
+        "amount": "155",
+        "taxRate": "10",
+        "rounding": "floor",
+        "withholding": false,
+        "whBasis": "base"
+      },
+      "expected": {
+        "tax": "15",
+        "gross": "170",
+        "net": "170"
+      },
+      "derivation": [
+        "155 * 10 / 100 = 15.5 -> FLOOR = 15"
+      ]
+    },
+    {
+      "id": "JP-TAX-155-10PCT-HALF-UP",
+      "kind": "rounding",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "jp-2023-2026",
+      "sourceRefs": [
+        "NTA-Invoice-QA-57"
+      ],
+      "input": {
+        "mode": "base",
+        "amount": "155",
+        "taxRate": "10",
+        "rounding": "round",
+        "withholding": false,
+        "whBasis": "base"
+      },
+      "expected": {
+        "tax": "16",
+        "gross": "171",
+        "net": "171"
+      },
+      "derivation": [
+        "155 * 10 / 100 = 15.5 -> HALF_UP = 16"
+      ]
+    },
+    {
+      "id": "JP-TAX-155-10PCT-CEIL",
+      "kind": "rounding",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "jp-2023-2026",
+      "sourceRefs": [
+        "NTA-Invoice-QA-57"
+      ],
+      "input": {
+        "mode": "base",
+        "amount": "155",
+        "taxRate": "10",
+        "rounding": "ceil",
+        "withholding": false,
+        "whBasis": "base"
+      },
+      "expected": {
+        "tax": "16",
+        "gross": "171",
+        "net": "171"
+      },
+      "derivation": [
+        "155 * 10 / 100 = 15.5 -> CEIL = 16"
+      ]
+    },
+    {
+      "id": "JP-TAX-104-8PCT-CEIL",
+      "kind": "rounding",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "jp-2023-2026",
+      "sourceRefs": [
+        "NTA-Invoice-QA-57"
+      ],
+      "input": {
+        "mode": "base",
+        "amount": "104",
+        "taxRate": "8",
+        "rounding": "ceil",
+        "withholding": false,
+        "whBasis": "base"
+      },
+      "expected": {
+        "tax": "9",
+        "gross": "113",
+        "net": "113"
+      },
+      "derivation": [
+        "104 * 8 / 100 = 8.32 -> CEIL = 9"
+      ]
+    },
+    {
+      "id": "JP-BASE-100K-10PCT-GROSS-WH",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "jp-2023-2026",
+      "sourceRefs": [
+        "NTA-No.6929",
+        "NTA-No.2795"
+      ],
+      "input": {
+        "mode": "base",
+        "amount": "100000",
+        "taxRate": "10",
+        "rounding": "floor",
+        "withholding": true,
+        "whBasis": "gross"
+      },
+      "expected": {
+        "whSubject": "110000",
+        "withholding": "11231",
+        "net": "98769"
+      },
+      "derivation": [
+        "gross = 110000",
+        "wh = floor(110000 * 1021 / 10000) = 11231",
+        "net = 110000 - 11231 = 98769"
+      ]
+    },
+    {
+      "id": "JP-NET-100K-EXACT-REVERSE",
+      "kind": "inverse",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "jp-2023-2026",
+      "sourceRefs": [
+        "NTA-No.2795",
+        "NTA-No.2792"
+      ],
+      "input": {
+        "mode": "net",
+        "amount": "100000",
+        "taxRate": "10",
+        "rounding": "floor",
+        "withholding": true,
+        "whBasis": "base"
+      },
+      "expected": {
+        "base": "100210",
+        "tax": "10021",
+        "gross": "110231",
+        "withholding": "10231",
+        "net": "100000",
+        "exactMatch": true,
+        "diff": "0"
+      },
+      "derivation": [
+        "base=100209 -> net=99998",
+        "base=100210 -> tax=10021, gross=110231, wh=floor(10231.441)=10231, net=100000"
+      ]
+    },
+    {
+      "id": "JP-NET-99999-GAP-PREFER-ABOVE",
+      "kind": "inverse",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "jp-2023-2026",
+      "sourceRefs": [
+        "NTA-No.2795",
+        "LAW-SPEC-§3.2-nearest-prefer-above"
+      ],
+      "input": {
+        "mode": "net",
+        "amount": "99999",
+        "taxRate": "10",
+        "rounding": "floor",
+        "withholding": true,
+        "whBasis": "base"
+      },
+      "expected": {
+        "base": "100210",
+        "net": "100000",
+        "exactMatch": false,
+        "diff": "1"
+      },
+      "derivation": [
+        "base=100209 -> net=99998 (diff=-1)",
+        "base=100210 -> net=100000 (diff=+1)",
+        "equidistant tie breaks to actual >= target"
+      ]
+    },
+    {
+      "id": "JP-GROSS-110K-EXACT-REVERSE",
+      "kind": "inverse",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "jp-2023-2026",
+      "sourceRefs": [
+        "NTA-Invoice-QA-57"
+      ],
+      "input": {
+        "mode": "gross",
+        "amount": "110000",
+        "taxRate": "10",
+        "rounding": "floor",
+        "withholding": true,
+        "whBasis": "base"
+      },
+      "expected": {
+        "base": "100000",
+        "tax": "10000",
+        "gross": "110000",
+        "withholding": "10210",
+        "net": "99790",
+        "exactMatch": true,
+        "diff": "0"
+      },
+      "derivation": [
+        "base=100000 -> gross=100000+10000=110000 exact"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "JP-INVOICE-CALC-P0-001: Whole non-negative JPY 0..999,999,999,999; reject decimals, signs, malformed groups",
+      "digits": 0,
+      "decimal": ".",
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "999999999999",
+      "grouped": [
+        "100,000",
+        100000
+      ],
+      "extra": [
+        [
+          "123.45",
+          null
+        ],
+        [
+          "-12345",
+          null
+        ],
+        [
+          "−12345",
+          null
+        ],
+        [
+          "１２３．４５",
+          null
+        ],
+        [
+          "1e3",
+          null
+        ],
+        [
+          "1 000",
+          null
+        ],
+        [
+          "12,34",
+          null
+        ],
+        [
+          "12,345,67",
+          null
+        ],
+        [
+          "¥123",
+          null
+        ],
+        [
+          "1000000000000",
+          null
+        ],
+        [
+          "1,000,000,000,000",
+          null
+        ],
+        [
+          "999,999,999,999",
+          999999999999
+        ],
+        [
+          "１２３４５",
+          12345
+        ]
+      ]
+    },
+    "fields": {
+      "amountField": {
+        "basis": "JP-INVOICE-CALC-P0-001: Invalid amount retracts net output & actions, recovers cleanly",
+        "field": "amount",
+        "outputId": "net",
+        "valid": [
+          "100000",
+          99790
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "123.45",
+            null
+          ],
+          [
+            "-12345",
+            null
+          ],
+          [
+            "−12345",
+            null
+          ],
+          [
+            "12,34",
+            null
+          ],
+          [
+            "1000000000000",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "100,000",
+            99790
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "whThresholdSeam": {
+        "basis": "NTA-No.2795: 1,000,000 JPY threshold for 10.21% -> 20.42% withholding tax",
+        "field": "amount",
+        "outputId": "withholding",
+        "before": [
+          {
+            "mode": "base",
+            "taxRate": "0",
+            "amount": "999999"
+          },
+          102099
+        ],
+        "at": [
+          {
+            "mode": "base",
+            "taxRate": "0",
+            "amount": "1000000"
+          },
+          102100
+        ],
+        "after": [
+          {
+            "mode": "base",
+            "taxRate": "0",
+            "amount": "1000005"
+          },
+          102101
+        ]
+      },
+      "taxRounding155": {
+        "basis": "NTA-Invoice-QA-57: Once-per-rate rounding at 155 JPY * 10% = 15.5",
+        "field": "rounding",
+        "outputId": "tax",
+        "before": [
+          {
+            "mode": "base",
+            "amount": "155",
+            "taxRate": "10",
+            "rounding": "floor",
+            "withholding": false
+          },
+          15
+        ],
+        "at": [
+          {
+            "mode": "base",
+            "amount": "155",
+            "taxRate": "10",
+            "rounding": "round",
+            "withholding": false
+          },
+          16
+        ],
+        "after": [
+          {
+            "mode": "base",
+            "amount": "155",
+            "taxRate": "10",
+            "rounding": "ceil",
+            "withholding": false
+          },
+          16
+        ]
+      }
+    },
+    "inverses": {
+      "netToBaseInverse": {
+        "basis": "JP-INVOICE-CALC-INVERSE-001: Exact & nearest-prefer-above reverse solve (10% floor, base WH)",
+        "targetField": "amount",
+        "solvedOutputId": "base",
+        "forwardField": "amount",
+        "forwardOutputId": "net",
+        "basePatch": {
+          "mode": "net",
+          "taxRate": "10",
+          "rounding": "floor",
+          "withholding": true,
+          "whBasis": "base"
+        },
+        "forwardPatch": {
+          "mode": "base",
+          "taxRate": "10",
+          "rounding": "floor",
+          "withholding": true,
+          "whBasis": "base"
+        },
+        "min": 0,
+        "max": 895800102099,
+        "unit": 1,
+        "extreme": 999999999999,
+        "tolerance": 1,
+        "extra": [
+          99790,
+          99999,
+          100000,
+          997900,
+          1445800
+        ],
+        "answers": {
+          "0": 0,
+          "99790": 100000,
+          "99999": 100210,
+          "100000": 100210,
+          "997900": 1000000,
+          "1445800": 1500000,
+          "895800102098": 999999999998,
+          "895800102099": 999999999999,
+          "895800102100": null,
+          "999999999999": null
+        }
+      }
+    }
+  }
+}
